@@ -64,4 +64,110 @@ final class NowPlayingInfoTests: XCTestCase {
         let i = try XCTUnwrap(parse(paused))
         XCTAssertEqual(i.elapsed(at: Date(timeIntervalSince1970: 1_792_312_754)), 30.004, accuracy: 0.001)
     }
+
+    // MARK: - sanitize: Zalgo, Zeilentrenner, unsichtbare Zeichen
+
+    func testZalgoIsBoundedInBytesAndMarksPerBase() throws {
+        let zalgo = "a" + String(repeating: "\u{0301}", count: 2_000_000)
+        let out = try XCTUnwrap(NowPlayingInfo.sanitize(zalgo))
+        XCTAssertLessThanOrEqual(out.utf8.count, 1200)
+        XCTAssertLessThanOrEqual(out.unicodeScalars.count, 5)
+    }
+
+    func testManyZalgoCharactersStayUnderByteCap() throws {
+        let unit = "a" + String(repeating: "\u{0301}", count: 10)
+        let out = try XCTUnwrap(NowPlayingInfo.sanitize(String(repeating: unit, count: 250)))
+        XCTAssertLessThanOrEqual(out.utf8.count, 1200)
+        for ch in out { XCTAssertLessThanOrEqual(ch.unicodeScalars.count, 5) }
+    }
+
+    func testLineSeparatorsAreRemoved() {
+        XCTAssertEqual(NowPlayingInfo.sanitize("A\u{2028}B\u{2029}C"), "ABC")
+    }
+
+    func testInvisibleFormatCharactersAreRemoved() {
+        // LRM, RLM, ALM, ZWSP, BOM/ZWNBSP
+        XCTAssertEqual(NowPlayingInfo.sanitize("A\u{200E}B\u{200F}C\u{061C}D\u{200B}E\u{FEFF}F"), "ABCDEF")
+    }
+
+    func testTruncationCountsCharactersWithNonAscii() {
+        XCTAssertEqual(NowPlayingInfo.sanitize(String(repeating: "ä", count: 400))?.count, 300)
+    }
+
+    // MARK: - Zahlen: nichts Unendliches oder Absurdes in die Oberfläche
+
+    private func payload(_ replacing: [String: String]) -> String {
+        var line = spotify
+        for (k, v) in replacing { line = line.replacingOccurrences(of: k, with: v) }
+        return line
+    }
+
+    func testHugeRateWithoutDurationStaysBounded() throws {
+        let line = payload([#""playbackRate":1"#: #""playbackRate":1e308"#,
+                            #""durationMicros":206937000,"#: ""])
+        let i = try XCTUnwrap(parse(line))
+        XCTAssertNil(i.duration)
+        let e = i.elapsed(at: Date(timeIntervalSince1970: 1_792_312_664))
+        XCTAssertTrue(e.isFinite)
+        XCTAssertLessThanOrEqual(e, NowPlayingInfo.maxDuration)
+    }
+
+    func testHugeDurationIsRejected() throws {
+        let i = try XCTUnwrap(parse(payload([#""durationMicros":206937000"#: #""durationMicros":1e308"#])))
+        XCTAssertNil(i.duration)
+    }
+
+    func testDurationOverLimitIsRejected() throws {
+        let micros = Int(NowPlayingInfo.maxDuration + 1) * 1_000_000
+        let i = try XCTUnwrap(parse(payload([#""durationMicros":206937000"#: #""durationMicros":\#(micros)"#])))
+        XCTAssertNil(i.duration)
+    }
+
+    func testFutureStampDoesNotRunBackwards() throws {
+        let i = try XCTUnwrap(parse(payload([#""timestampEpochMicros":1792312654000000"#:
+                                                #""timestampEpochMicros":9000000000000000000"#])))
+        XCTAssertEqual(i.elapsed(at: Date(timeIntervalSince1970: 1_792_312_700)), 30.004, accuracy: 0.001)
+    }
+
+    func testMemberwiseInitWithNonFiniteValuesStaysFinite() {
+        let t = Date(timeIntervalSince1970: 1_792_312_654)
+        let now = t.addingTimeInterval(10)
+        func make(duration: TimeInterval?, elapsed: TimeInterval, rate: Double) -> NowPlayingInfo {
+            NowPlayingInfo(title: "T", artist: nil, album: nil, appBundleID: nil, isPlaying: true,
+                           duration: duration, elapsedAtStamp: elapsed, stamp: t, rate: rate,
+                           contentID: nil, artworkBase64: nil)
+        }
+        for info in [make(duration: .infinity, elapsed: 5, rate: 1),
+                     make(duration: nil, elapsed: .nan, rate: 1),
+                     make(duration: nil, elapsed: 5, rate: .nan),
+                     make(duration: .nan, elapsed: 5, rate: .infinity),
+                     make(duration: -5, elapsed: 5, rate: 1)] {
+            let e = info.elapsed(at: now)
+            XCTAssertTrue(e.isFinite)
+            XCTAssertGreaterThanOrEqual(e, 0)
+        }
+    }
+
+    func testPlayingWithRateZeroStandsStill() throws {
+        let i = try XCTUnwrap(parse(payload([#""playbackRate":1"#: #""playbackRate":0"#])))
+        XCTAssertTrue(i.isPlaying)
+        XCTAssertEqual(i.elapsed(at: Date(timeIntervalSince1970: 1_792_312_754)), 30.004, accuracy: 0.001)
+    }
+
+    func testInvalidParentBundleIDFallsBackToOwnBundleID() throws {
+        let line = safari.replacingOccurrences(of: "com.apple.Safari", with: "x y")
+        XCTAssertEqual(try XCTUnwrap(parse(line)).appBundleID, "com.apple.WebKit.GPU")
+    }
+
+    // MARK: - Cover-Größe
+
+    func testOversizedArtworkIsDropped() throws {
+        let big = String(repeating: "A", count: NowPlayingInfo.maxArtworkBase64Bytes + 1)
+        let small = String(repeating: "A", count: 1024)
+        func withArt(_ a: String) -> String {
+            spotify.replacingOccurrences(of: #""playing":true"#, with: #""playing":true,"artworkData":"\#(a)""#)
+        }
+        XCTAssertNil(try XCTUnwrap(parse(withArt(big))).artworkBase64)
+        XCTAssertEqual(try XCTUnwrap(parse(withArt(small))).artworkBase64, small)
+    }
 }
