@@ -461,7 +461,8 @@ gesetzt).
   Gültigkeit ohne Identität stellt jeder mit Schreibrecht per `codesign -fs -` wieder her –
   gemessen 18.10. Ad hoc signiert besteht die Anforderung nicht (-67050). Ungültig → kein
   Adapter-Start, Rückfall E17f (AppleScript), Hinweis in den Einstellungen, Protokolleintrag mit
-  OSStatus (-67062/-67043 unsigniert, -67054/-67021 verändert, -67050 falsche Identität).
+  OSStatus (-67050 Anforderung nicht erfüllt: falsches Team, ad hoc, Dev-Build ohne Team;
+  -67056/-67062 unsigniert bzw. ohne Siegel; -67054/-67021 verändert).
   *Verworfen:* eingebaute SHA-256-Prüfsumme – das Signieren verändert die Framework-Datei nach
   dem Kompilieren, die Konstante wäre nie gültig (Fund 18.10. beim Planen). *Verworfen:*
   `responsibility_spawnattrs_setdisclaim` – private Schnittstelle. *Restrisiko:* Rennen zwischen
@@ -472,7 +473,9 @@ gesetzt).
 - **E17b – Start ohne Shell.** `Process` mit `executableURL = /usr/bin/perl` (SIP-geschützt) und
   festem Argument-Array; Pfade nur aus `Bundle.main`. Steuerbefehle nur als feste IDs; `seek`
   als Zahl, auf 0…Dauer begrenzt, mit `String(format: "%.3f")` erzeugt. Nie Daten aus dem Strom
-  in Argumente.
+  in Argumente. Jeder Kindprozess (Perl, pgrep) startet mit fester Umgebung `PATH=/usr/bin:/bin` –
+  sonst lädt Perl über geerbte `PERL5OPT`/`PERL5LIB` (z. B. per `launchctl setenv`) fremden Code,
+  ganz ohne Eingriff ins Bundle (Review 18.10., gemessen).
 - **E17c – Strom als nicht vertrauenswürdig lesen.** Zeilenweise, **max. 4 MB je Zeile**
   (längere verwerfen + zählen); `JSONDecoder` in ein `Codable`-Struct mit optionalen Feldern
   (kein `[String: Any]`); Texte auf 300 Zeichen kürzen, Steuerzeichen und

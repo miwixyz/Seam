@@ -13,7 +13,8 @@ enum BundleIntegrity {
         #"anchor apple generic and identifier "dev.mwlr.seam" and certificate leaf[subject.OU] = "LTKJ6Z2VYB""#
 
     /// Liefert den OSStatus der Prüfung, damit der Aufrufer die Ursache protokollieren kann
-    /// (-67062/-67043 unsigniert, -67054/-67021 verändert, -67050 falsche Identität).
+    /// (-67050 Anforderung nicht erfüllt: falsches Team, ad hoc, Dev-Build ohne Team;
+    /// -67056/-67062 unsigniert bzw. ohne Siegel; -67054/-67021 verändert).
     /// `requirement == nil` prüft nur die Unversehrtheit (für Tests).
     static func check(_ bundleURL: URL, requirement: String? = seamRequirement) -> OSStatus {
         var code: SecStaticCode?
