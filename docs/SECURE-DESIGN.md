@@ -450,16 +450,24 @@ gesetzt).
                                  [IslandPanel: Text(verbatim:), Cover]
 ```
 
-- **E17a – Bundle-Signatur vor jedem Start (Kern).** `/usr/bin/perl` prüft keine Signatur und lädt das
-  Framework ohne Bibliotheksprüfung (belegt: die Homebrew-Fassung ist nur ad hoc signiert und
-  läuft trotzdem, 18.10.). Seam ist Kind-Prozess-„verantwortlich“; **vermutet, nicht gemessen:**
-  TCC rechnet dem Perl-Prozess dann Seams Freigaben zu. Deshalb prüft Seam vor jedem Start
-  `SecStaticCodeCheckValidity` auf das eigene Bundle (verschachtelter Code + Ressourcen, strikt).
-  Ungültig → kein Start, Hinweis in den Einstellungen, ein Protokolleintrag.
+- **E17a – Bundle-Signatur und Identität vor jedem Start (Kern).** `/usr/bin/perl` prüft keine
+  Signatur und lädt das Framework ohne Bibliotheksprüfung (belegt: die Homebrew-Fassung ist nur
+  ad hoc signiert und läuft trotzdem, 18.10.). Seam ist Kind-Prozess-„verantwortlich“;
+  **vermutet, nicht gemessen:** TCC rechnet dem Perl-Prozess dann Seams Freigaben zu. Deshalb
+  prüft Seam vor jedem Start per `SecStaticCodeCheckValidity` das eigene Bundle (verschachtelter
+  Code + Ressourcen, strikt) **gegen eine feste Anforderung**:
+  `anchor apple generic and identifier "dev.mwlr.seam" and certificate leaf[subject.OU] = "LTKJ6Z2VYB"`
+  (Apple Development und Developer ID tragen beide die Team-OU). *Warum die Identität:*
+  Gültigkeit ohne Identität stellt jeder mit Schreibrecht per `codesign -fs -` wieder her –
+  gemessen 18.10. Ad hoc signiert besteht die Anforderung nicht (-67050). Ungültig → kein
+  Adapter-Start, Rückfall E17f (AppleScript), Hinweis in den Einstellungen, Protokolleintrag mit
+  OSStatus (-67062/-67043 unsigniert, -67054/-67021 verändert, -67050 falsche Identität).
   *Verworfen:* eingebaute SHA-256-Prüfsumme – das Signieren verändert die Framework-Datei nach
   dem Kompilieren, die Konstante wäre nie gültig (Fund 18.10. beim Planen). *Verworfen:*
-  `responsibility_spawnattrs_setdisclaim` – private Schnittstelle. *Restrisiko:* Zeitfenster
-  zwischen Prüfung und Laden durch Perl; braucht Schreibrecht auf Seam.app *und* exaktes Timing.
+  `responsibility_spawnattrs_setdisclaim` – private Schnittstelle. *Restrisiko:* Rennen zwischen
+  Prüfung und dem Lesen des Skripts bzw. `dlopen` des Frameworks durch Perl; per Dateiüberwachung
+  gewinnbar. Hürde ist das Schreibrecht auf Seam.app (bei notarisierten Apps in /Applications
+  zusätzlich der App-Verwaltungs-Schutz von macOS – vermutet, nicht gemessen).
   *Messen im Sichttest:* erbt der Kindprozess die Freigabe? Ergebnis hier nachtragen.
 - **E17b – Start ohne Shell.** `Process` mit `executableURL = /usr/bin/perl` (SIP-geschützt) und
   festem Argument-Array; Pfade nur aus `Bundle.main`. Steuerbefehle nur als feste IDs; `seek`
@@ -508,7 +516,9 @@ bricht. (2) Der Adapter-Autor bleibt vertrauenswürdig – deshalb Quelltext ein
 geladen, jede neue Version per Diff gelesen (Skript 290 Zeilen, Stand 0.7.7) und vom Build neu signiert.
 (3) Schlimmster Einzelfall: Benutzerkonto kompromittiert → kann ohnehin Seam.app ersetzen; dann
 bricht die Signatur und TCC entzieht die Freigabe. E17a schließt die Lücke, dass der Perl-Weg
-diese Signaturprüfung umgehen würde.
+diese Signaturprüfung umgehen würde – aber nur mit der festgenagelten Identität; ohne sie würde
+ein Angreifer mit Schreibrecht das Bundle per `codesign -fs -` neu versiegeln. Offen bleibt das
+Rennen zwischen Prüfung und Laden (Restrisiko E17a).
 
 ### Code-Audit 2026-10-09 (`/code-audit --deep`)
 
