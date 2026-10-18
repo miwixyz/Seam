@@ -31,6 +31,11 @@ for part in "$SPK"/XPCServices/*.xpc "$SPK/Autoupdate" "$SPK/Updater.app" "$STAG
     codesign --force --options runtime --timestamp --preserve-metadata=entitlements \
         --sign "$IDENTITY" "$part"
 done
+# Medien-Adapter (E17): eigene Teile von innen nach außen signieren, ohne Seams Berechtigungen.
+for part in "$STAGE/Seam.app/Contents/MacOS/MediaRemoteAdapterTestClient" \
+            "$STAGE/Seam.app/Contents/Frameworks/MediaRemoteAdapter.framework"; do
+    codesign --force --options runtime --timestamp --sign "$IDENTITY" "$part"
+done
 codesign --force --options runtime --timestamp \
     --entitlements Seam/Resources/Seam.entitlements --sign "$IDENTITY" "$STAGE/Seam.app"
 codesign --verify --deep --strict "$STAGE/Seam.app"

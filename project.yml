@@ -32,6 +32,10 @@ targets:
     platform: macOS
     sources:
       - path: Seam
+      # Perl-Skript des Medien-Adapters nach Contents/Resources. Als Quelle mit
+      # buildPhase, weil XcodeGen den Schlüssel `resources:` nicht kennt.
+      - path: Vendor/mediaremote-adapter/bin/mediaremote-adapter.pl
+        buildPhase: resources
     resources:
       - path: Seam/Resources/HILFE.md
       - path: Seam/Resources/CHANGELOG.md
@@ -41,6 +45,16 @@ targets:
     dependencies:
       - package: Sparkle
         product: Sparkle
+      - target: MediaRemoteAdapter
+        embed: true
+        link: false
+        codeSign: true
+      - target: MediaRemoteAdapterTestClient
+        embed: true
+        link: false
+        codeSign: true
+        copy:
+          destination: executables
     settings:
       base:
         INFOPLIST_FILE: Seam/Resources/Info.plist
@@ -68,3 +82,51 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         ENABLE_TESTABILITY: YES
         PRODUCT_BUNDLE_IDENTIFIER: dev.mwlr.seam.tests
+
+  # Medien-Adapter (Vendor/, BSD-3). Seam lädt dieses Framework NIE selbst:
+  # /usr/bin/perl lädt es als Kindprozess (docs/SECURE-DESIGN.md E17). Deshalb
+  # eingebettet, aber nicht gelinkt.
+  MediaRemoteAdapter:
+    type: framework
+    platform: macOS
+    sources:
+      - path: Vendor/mediaremote-adapter/src/adapter
+      - path: Vendor/mediaremote-adapter/src/private
+      - path: Vendor/mediaremote-adapter/src/utility
+      - path: Vendor/mediaremote-adapter/include
+        buildPhase: headers
+        headerVisibility: public
+    dependencies:
+      - sdk: Foundation.framework
+      - sdk: AppKit.framework
+      - sdk: UniformTypeIdentifiers.framework
+    settings:
+      base:
+        PRODUCT_NAME: MediaRemoteAdapter
+        PRODUCT_BUNDLE_IDENTIFIER: dev.mwlr.seam.mediaremoteadapter
+        GENERATE_INFOPLIST_FILE: YES
+        CLANG_ENABLE_OBJC_ARC: YES
+        HEADER_SEARCH_PATHS: "$(SRCROOT)/Vendor/mediaremote-adapter/src $(SRCROOT)/Vendor/mediaremote-adapter/include"
+        OTHER_CFLAGS: "-fvisibility=default"
+        DEFINES_MODULE: NO
+        SKIP_INSTALL: YES
+        ENABLE_HARDENED_RUNTIME: YES
+        GCC_TREAT_WARNINGS_AS_ERRORS: NO
+
+  # Abhängigkeiten wie im Upstream-CMakeLists (Foundation + MediaPlayer).
+  MediaRemoteAdapterTestClient:
+    type: tool
+    platform: macOS
+    sources:
+      - path: Vendor/mediaremote-adapter/src/test
+    dependencies:
+      - sdk: Foundation.framework
+      - sdk: MediaPlayer.framework
+    settings:
+      base:
+        PRODUCT_NAME: MediaRemoteAdapterTestClient
+        PRODUCT_BUNDLE_IDENTIFIER: dev.mwlr.seam.mediaremoteadapter.testclient
+        CLANG_ENABLE_OBJC_ARC: YES
+        HEADER_SEARCH_PATHS: "$(SRCROOT)/Vendor/mediaremote-adapter/src $(SRCROOT)/Vendor/mediaremote-adapter/include"
+        SKIP_INSTALL: YES
+        ENABLE_HARDENED_RUNTIME: YES
