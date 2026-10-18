@@ -472,8 +472,8 @@ gesetzt).
   *Messen im Sichttest:* erbt der Kindprozess die Freigabe? Ergebnis hier nachtragen.
 - **E17b – Start ohne Shell.** `Process` mit `executableURL = /usr/bin/perl` (SIP-geschützt) und
   festem Argument-Array; Pfade nur aus `Bundle.main`. Steuerbefehle nur als feste IDs; `seek`
-  als Zahl, auf 0…Dauer begrenzt, mit `String(format: "%.3f")` erzeugt. Nie Daten aus dem Strom
-  in Argumente. Jeder Kindprozess (Perl, pgrep) startet mit fester Umgebung `PATH=/usr/bin:/bin` –
+  als ganze Mikrosekunden (Int64), ≥ 0 und endlich; die Obergrenze Dauer setzt die Oberfläche
+  (Regler, Spulen erst beim Loslassen). Nie Daten aus dem Strom in Argumente. Jeder Kindprozess (Perl, pgrep) startet mit fester Umgebung `PATH=/usr/bin:/bin` –
   sonst lädt Perl über geerbte `PERL5OPT`/`PERL5LIB` (z. B. per `launchctl setenv`) fremden Code,
   ganz ohne Eingriff ins Bundle (Review 18.10., gemessen).
 - **E17c – Strom als nicht vertrauenswürdig lesen.** Zeilenweise, **max. 4 MB je Zeile**
@@ -494,10 +494,12 @@ gesetzt).
   Rückfall, Signatur ungültig, Zeilen verworfen) und die Bundle-ID der Quelle – **nie Titel,
   Interpret oder Cover**: was Michael hört und sieht, ist privat.
 - **E17h – Kindprozess sauber führen.** Beim Beenden `terminate()` + Wartezeit, dann `kill`.
-  Neustart nach Abbruch mit wachsender Pause (1, 5, 30 s), nach 3 Abbrüchen in Folge Rückfall.
-  `test` mit 10 s Zeitlimit. Beim Start verwaiste Adapter-Prozesse **dieses** Bundles beenden –
-  Abgleich über den vollständigen Skriptpfad per `pgrep -f <vollständiger Skriptpfad im Bundle>`
-  ohne Shell, eigene PID ausgeschlossen – nicht per `pkill -f` auf einen Kurznamen (trifft sonst Fremdes).
+  Neustart nach Abbruch mit Pausen 1 s und 5 s, beim 3. Abbruch in Folge Rückfall (E17f); ein
+  Lauf ≥ 30 s setzt den Zähler zurück. `test` mit 10 s Zeitlimit (danach `terminate()`, nach 1 s
+  `kill`). Beim Start verwaiste Adapter-Prozesse **dieses** Bundles beenden – Waisen nur per
+  `pgrep -P 1 -f '^/usr/bin/perl <escaped Skriptpfad> '` ohne Shell, PID ≤ 1 und eigene PID
+  ausgeschlossen – nicht per `pkill -f` auf einen Kurznamen (trifft sonst Fremdes). Gemessen 18.10.:
+  ein per `Process` gestartetes, verwaistes Perl erscheint als `/usr/bin/perl <Skript> …` mit Eltern-PID 1.
 - **E17i – Fenster stört nichts.** `NSPanel` nicht aktivierend; im Zustand „unsichtbar“
   `ignoresMouseEvents = true`, damit die Menüleiste darunter klickbar bleibt.
 

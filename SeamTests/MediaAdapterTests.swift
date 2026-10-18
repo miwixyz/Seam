@@ -36,6 +36,28 @@ final class MediaAdapterTests: XCTestCase {
         XCTAssertEqual(proc.executableURL, URL(fileURLWithPath: "/usr/bin/perl"))
         XCTAssertEqual(proc.arguments, ["x"])
         XCTAssertEqual(proc.environment, ["PATH": "/usr/bin:/bin"])
+        XCTAssertTrue((proc.standardOutput as? FileHandle) === FileHandle.nullDevice)
+        XCTAssertTrue((proc.standardError as? FileHandle) === FileHandle.nullDevice)
+    }
+
+    func testFailuresResetAfterLongRun() {
+        // Review 18.10.: Der Strom meldet sofort `payload:{}` – ein Rücksetzen bei jeder Zeile
+        // ergäbe eine endlose Neustartschleife. Nur ein Lauf ≥ 30 s setzt den Zähler zurück.
+        XCTAssertEqual(MediaAdapter.failuresAfterExit(previous: 0, ranFor: 2), 1)
+        XCTAssertEqual(MediaAdapter.failuresAfterExit(previous: 2, ranFor: 2), 3)
+        XCTAssertEqual(MediaAdapter.failuresAfterExit(previous: 2, ranFor: 40), 1)
+        XCTAssertEqual(MediaAdapter.failuresAfterExit(previous: 2, ranFor: 30), 1)
+    }
+
+    func testEreEscape() {
+        XCTAssertEqual(MediaAdapter.ereEscape("/A/Seam (2).app/x.pl"), #"/A/Seam \(2\)\.app/x\.pl"#)
+        XCTAssertEqual(MediaAdapter.ereEscape(#".[]()*+?{}|^$\"#), #"\.\[\]\(\)\*\+\?\{\}\|\^\$\\"#)
+    }
+
+    func testOrphanSearchOnlyLaunchdChildrenAnchored() {
+        // E17h: nur Waisen (Eltern = launchd), Muster verankert – trifft kein `less …/adapter.pl`.
+        XCTAssertEqual(MediaAdapter.pgrepArguments(scriptPath: "/A/Seam (2).app/a.pl"),
+                       ["-P", "1", "-f", #"^/usr/bin/perl /A/Seam \(2\)\.app/a\.pl "#])
     }
 
     func testCommandAndSeekArguments() {
@@ -43,5 +65,8 @@ final class MediaAdapterTests: XCTestCase {
         // Perl-Skript erwartet Mikrosekunden (gemessen 18.10.), begrenzt auf ≥ 0.
         XCTAssertEqual(MediaAdapter.arguments(paths, .seek(61.5)).suffix(2), ["seek", "61500000"])
         XCTAssertEqual(MediaAdapter.arguments(paths, .seek(-3)).suffix(2), ["seek", "0"])
+        // Unendlich würde beim Int64-Umwandeln abstürzen.
+        XCTAssertEqual(MediaAdapter.arguments(paths, .seek(.infinity)).suffix(2), ["seek", "0"])
+        XCTAssertEqual(MediaAdapter.arguments(paths, .seek(.nan)).suffix(2), ["seek", "0"])
     }
 }

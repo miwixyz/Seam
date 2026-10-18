@@ -42,6 +42,7 @@ final class MediaAdapter {
     private var stopped = true
     private var splitter = LineSplitter(maxLineBytes: 4 << 20)
     private var badLines = 0
+    private var launchedAt = Date.distantPast
     /// Byte-Suche statt String-Umwandlung: die Zeile kann ungültiges UTF-8 enthalten.
     private static let emptyPayload = Data(#""payload":{}"#.utf8)
 
@@ -55,13 +56,38 @@ final class MediaAdapter {
         }
     }
 
+    /// Abbruchzähler nach einem Prozessende. Nur ein Lauf ≥ 30 s gilt als gesund und setzt zurück –
+    /// nicht jede gelesene Zeile: Der Strom meldet direkt nach dem Start `payload:{}`, ein
+    /// „eine Zeile, dann Absturz“-Adapter liefe sonst endlos im 1-s-Takt (Review 18.10.).
+    nonisolated static func failuresAfterExit(previous: Int, ranFor: TimeInterval) -> Int {
+        ranFor >= 30 ? 1 : previous + 1
+    }
+
+    /// Maskiert die Sonderzeichen erweiterter regulärer Ausdrücke (pgrep -f): `Seam (2).app`.
+    nonisolated static func ereEscape(_ s: String) -> String {
+        let special = Set(#".[]()*+?{}|^$\"#)
+        return s.reduce(into: "") { out, ch in
+            if special.contains(ch) { out.append("\\") }
+            out.append(ch)
+        }
+    }
+
+    /// E17h: nur Waisen (Eltern = launchd, PID 1) und nur der exakte Perl-Aufruf unseres Skripts –
+    /// ein `less …/mediaremote-adapter.pl` oder ein laufender Adapter einer anderen Instanz bleibt unberührt.
+    nonisolated static func pgrepArguments(scriptPath: String) -> [String] {
+        ["-P", "1", "-f", "^" + ereEscape(perl.path + " " + scriptPath) + " "]
+    }
+
     nonisolated static func arguments(_ p: Paths, _ call: Call) -> [String] {
         let base = [p.script.path, p.framework.path]
         switch call {
         case .stream: return base + ["stream", "--no-diff", "--micros", "--debounce=100"]
         case .test: return base + [p.testClient.path, "test"]
         case .send(let c): return base + ["send", String(c.rawValue)]
-        case .seek(let s): return base + ["seek", String(Int64((max(0, s) * 1_000_000).rounded()))]
+        case .seek(let s):
+            // Unendlich/NaN würde beim Umwandeln in Int64 abstürzen; Obergrenze großzügig (7 Tage).
+            let secs = s.isFinite ? min(max(0, s), 7 * 86_400) : 0
+            return base + ["seek", String(Int64((secs * 1_000_000).rounded()))]
         }
     }
 
@@ -135,6 +161,7 @@ final class MediaAdapter {
     /// sonst liefe nach einer ungültigen Signatur beim Befehl der alte Strom weiter.
     private func fail(_ reason: String) {
         Self.log.error("Medien-Adapter aus: \(reason, privacy: .public)")
+        stopped = true   // ein späteres start() versucht es erneut
         generation += 1
         terminateProcess()
         state = .unavailable(reason)
@@ -147,6 +174,7 @@ final class MediaAdapter {
         let gen = generation
         splitter = LineSplitter(maxLineBytes: 4 << 20)
         let proc = Self.perlProcess(Self.arguments(p, .stream))
+        launchedAt = Date()
         let out = Pipe()
         proc.standardOutput = out
         out.fileHandleForReading.readabilityHandler = { [weak self] handle in
@@ -181,11 +209,9 @@ final class MediaAdapter {
     /// leert NICHT (sonst flackert die Anzeige bei einem kaputten Paket), sie wird nur gezählt.
     private func handle(line: Data) {
         if line.contains(UInt8(ascii: "{")), let info = NowPlayingInfo.parse(line: line) {
-            failures = 0
             badLines = 0
             onInfo?(info)
         } else if line.range(of: Self.emptyPayload) != nil {
-            failures = 0
             onInfo?(nil)
         } else {
             badLines += 1
@@ -196,7 +222,7 @@ final class MediaAdapter {
     private func exited(status: Int32, generation gen: Int) {
         guard gen == generation, !stopped else { return }
         process = nil
-        failures += 1
+        failures = Self.failuresAfterExit(previous: failures, ranFor: Date().timeIntervalSince(launchedAt))
         Self.log.error("Medien-Adapter beendet (Status \(status, privacy: .public), Abbruch \(self.failures, privacy: .public))")
         guard let delay = Self.restartDelay(afterFailures: failures) else {
             return fail("Adapter bricht wiederholt ab")
@@ -234,6 +260,7 @@ final class MediaAdapter {
         guard (try? proc.run()) != nil else { return false }
         if done.wait(timeout: .now() + 10) == .timedOut {
             proc.terminate()
+            if done.wait(timeout: .now() + 1) == .timedOut { kill(proc.processIdentifier, SIGKILL) }
             return false
         }
         return proc.terminationStatus == 0
@@ -244,7 +271,7 @@ final class MediaAdapter {
     nonisolated static func killOrphans(scriptPath: String) {
         let pg = Process()
         pg.executableURL = URL(fileURLWithPath: "/usr/bin/pgrep")
-        pg.arguments = ["-f", scriptPath]
+        pg.arguments = pgrepArguments(scriptPath: scriptPath)
         pg.environment = cleanEnvironment
         pg.standardError = FileHandle.nullDevice
         let out = Pipe()
@@ -256,7 +283,7 @@ final class MediaAdapter {
         let own = getpid()
         (String(bytes: data, encoding: .utf8) ?? "")
             .split(separator: "\n").compactMap { pid_t($0) }
-            .filter { $0 != own }
+            .filter { $0 > 1 && $0 != own }
             .forEach { kill($0, SIGTERM) }
     }
 }
