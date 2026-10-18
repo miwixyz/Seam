@@ -27,4 +27,27 @@ final class LineSplitterTests: XCTestCase {
         var s = LineSplitter(maxLineBytes: 10)
         XCTAssertEqual(s.feed(Data("\n\nx\n".utf8)), [Data("x".utf8)])
     }
+
+    func testLineOfExactlyMaxIsKept() {
+        var s = LineSplitter(maxLineBytes: 5)
+        XCTAssertEqual(s.feed(Data("12345\n".utf8)), [Data("12345".utf8)])
+        XCTAssertEqual(s.feed(Data("123456\n".utf8)), [])
+        XCTAssertEqual(s.dropped, 1)
+    }
+
+    func testLargeLineFastEnough() {
+        let line = Data(repeating: 0x61, count: 2_000_000)
+        var input = line
+        input.append(0x0A)
+        var s = LineSplitter(maxLineBytes: 4_000_000)
+        var lines: [Data] = []
+        var offset = 0
+        while offset < input.count {
+            let end = min(offset + 65_536, input.count)
+            lines += s.feed(input.subdata(in: offset..<end))
+            offset = end
+        }
+        XCTAssertEqual(lines, [line])
+        XCTAssertEqual(s.dropped, 0)
+    }
 }

@@ -11,25 +11,29 @@ struct LineSplitter {
 
     init(maxLineBytes: Int) { self.maxLineBytes = maxLineBytes }
 
+    /// Arbeitet auf Teilstücken statt Byte für Byte: Mit `--no-diff` trägt jede Zeile das
+    /// Base64-Cover (bis ca. 2 MB), und `feed` läuft auf dem MainActor.
     mutating func feed(_ chunk: Data) -> [Data] {
         var lines: [Data] = []
-        for byte in chunk {
-            if byte == 0x0A {
-                if skipping {
-                    skipping = false
-                } else if !buffer.isEmpty {
-                    lines.append(buffer)
+        var pos = chunk.startIndex
+        while pos < chunk.endIndex {
+            let newline = chunk[pos...].firstIndex(of: 0x0A)
+            let segment = chunk[pos..<(newline ?? chunk.endIndex)]
+            if !skipping {
+                if buffer.count + segment.count > maxLineBytes {
+                    dropped += 1
+                    skipping = true
+                    buffer.removeAll()   // Speicher freigeben, nicht nur leeren
+                } else {
+                    buffer.append(segment)
                 }
-                buffer.removeAll(keepingCapacity: true)
-                continue
             }
-            guard !skipping else { continue }
-            buffer.append(byte)
-            if buffer.count > maxLineBytes {
-                dropped += 1
-                skipping = true
-                buffer.removeAll(keepingCapacity: true)
-            }
+            guard let newline else { break }
+            // Zeilenende: gültige Zeile ausgeben, Zustand zurücksetzen.
+            if !skipping && !buffer.isEmpty { lines.append(buffer) }
+            skipping = false
+            buffer = Data()   // neu statt keepingCapacity: `lines` teilt sich den alten Speicher
+            pos = chunk.index(after: newline)
         }
         return lines
     }
