@@ -505,7 +505,7 @@ gesetzt).
 
 **Negativraum:** (1) Apple duldet den Perl-Weg weiter – wenn nicht, greift der Rückfall, nichts
 bricht. (2) Der Adapter-Autor bleibt vertrauenswürdig – deshalb Quelltext eingespielt statt
-geladen, jede neue Version per Diff gelesen (Skript 290 Zeilen, Stand 0.7.7) und die Prüfsumme erneuert.
+geladen, jede neue Version per Diff gelesen (Skript 290 Zeilen, Stand 0.7.7) und vom Build neu signiert.
 (3) Schlimmster Einzelfall: Benutzerkonto kompromittiert → kann ohnehin Seam.app ersetzen; dann
 bricht die Signatur und TCC entzieht die Freigabe. E17a schließt die Lücke, dass der Perl-Weg
 diese Signaturprüfung umgehen würde.
@@ -526,7 +526,7 @@ ab Start, Freigabe wird laufend überwacht (Negativraum 4), E15 neu. `rafter run
 | Tastenkürzel-Bibliothek (z. B. `KeyboardShortcuts`) | **verworfen für Phase 1**, eigener Wrapper um `RegisterEventHotKey` (~100 Zeilen) | Phase 1 nutzt feste Magnet-Kürzel, ein Aufnahmefeld kommt später. Weniger Fremdcode in einer App mit Systemrechten |
 | Rectangle (MIT) | **lesen, nicht einbinden**. Einzelne Rechenwege (Zonen, Drittel, Hochkant) dürfen mit Lizenzhinweis in `THIRD-PARTY-LICENSES.md` übernommen werden | ausgereifte Lösung derselben Aufgaben, Lizenz erlaubt es |
 | Schrift Plus Jakarta Sans | wie Kalli, SIL OFL | App-Familie |
-| `mediaremote-adapter` (BSD-3, `github.com/ungive/mediaremote-adapter`) | **Quelltext eingespielt** (`Vendor/mediaremote-adapter/`, fester Commit-SHA, Lizenz in `THIRD-PARTY-LICENSES.md`), Framework von Seams Build gebaut und mit Seams Developer ID signiert; neue Version nur per gelesenem Diff + neuer Prüfsumme (E17a) | einziger bekannter Weg zu systemweiten Now-Playing-Daten seit macOS 15.4; ein Autor, ~290 Sterne → nicht aus der Registry, sondern eingespielt und geprüft. Kein vorgebautes Binary |
+| `mediaremote-adapter` (BSD-3, `github.com/ungive/mediaremote-adapter`) | **Quelltext eingespielt** (`Vendor/mediaremote-adapter/`, fester Commit-SHA, Lizenz in `THIRD-PARTY-LICENSES.md`), Framework von Seams Build gebaut und mit Seams Developer ID signiert; neue Version nur per gelesenem Diff, die Bundle-Signatur des Builds deckt sie ab (E17a) | einziger bekannter Weg zu systemweiten Now-Playing-Daten seit macOS 15.4; ein Autor, ~290 Sterne → nicht aus der Registry, sondern eingespielt und geprüft. Kein vorgebautes Binary |
 | Notch-Apps Boring Notch, DynamicNotch, Atoll, FunNotch, NotchMore (GPL-3.0) | **nur lesen**, kein Code | GPL wäre mit Seams MIT-Lizenz unverträglich |
 
 Kein Paket wird nach einem von einem Sprachmodell vorgeschlagenen Namen installiert, nur nach der
