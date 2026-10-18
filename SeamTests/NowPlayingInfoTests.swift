@@ -170,4 +170,41 @@ final class NowPlayingInfoTests: XCTestCase {
         XCTAssertNil(try XCTUnwrap(parse(withArt(big))).artworkBase64)
         XCTAssertEqual(try XCTUnwrap(parse(withArt(small))).artworkBase64, small)
     }
+
+    // MARK: - sanitize: ZWJ/ZWNJ nur zwischen echten Zeichen, legitimer Text bleibt
+
+    func testEmojiJoinerSequencesSurvive() {
+        for text in ["\u{1F469}\u{1F3FD}\u{200D}\u{1F4BB}",
+                     "\u{1F468}\u{200D}\u{1F469}\u{200D}\u{1F467}\u{200D}\u{1F466}",
+                     "\u{1F3F3}\u{FE0F}\u{200D}\u{1F308}"] {
+            XCTAssertEqual(NowPlayingInfo.sanitize(text), text)
+        }
+    }
+
+    func testPersianZeroWidthNonJoinerSurvives() {
+        let text = "\u{0645}\u{06CC}\u{200C}\u{062E}\u{0648}\u{0627}\u{0647}\u{0645}"
+        XCTAssertEqual(NowPlayingInfo.sanitize(text), text)
+    }
+
+    func testOrphanAndDoubledJoinersAreDropped() {
+        XCTAssertEqual(NowPlayingInfo.sanitize("\u{200D}a"), "a")
+        XCTAssertEqual(NowPlayingInfo.sanitize("a\u{200D}"), "a")
+        XCTAssertEqual(NowPlayingInfo.sanitize("a\u{200D}\u{200D}b"), "ab")
+        XCTAssertEqual(NowPlayingInfo.sanitize("a\u{200B}\u{200D}b"), "ab")
+        XCTAssertEqual(NowPlayingInfo.sanitize("a\u{200D}\u{200E}b"), "ab")
+    }
+
+    func testJoinersAreCappedPerField() throws {
+        let out = try XCTUnwrap(NowPlayingInfo.sanitize("a" + String(repeating: "\u{200D}b", count: 100)))
+        XCTAssertEqual(out.unicodeScalars.filter { $0.value == 0x200D }.count, 8)
+    }
+
+    func testLegitimateCombiningTextSurvives() {
+        for text in ["Vi\u{1EC7}t Nam",                  // NFC
+                     "Vie\u{0323}\u{0302}t Nam",         // NFD
+                     "\u{0939}\u{093F}\u{0928}\u{094D}\u{0926}\u{0940}",  // Hindi
+                     "Z\u{0337}\u{0321}\u{031B}a\u{0336}l\u{0338}g\u{0335}o"] {
+            XCTAssertEqual(NowPlayingInfo.sanitize(text), text)
+        }
+    }
 }

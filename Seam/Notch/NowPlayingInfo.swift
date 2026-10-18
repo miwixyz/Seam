@@ -25,6 +25,8 @@ struct NowPlayingInfo: Equatable, Sendable {
     static let maxScalarsScanned = 2000
     /// Mehr kombinierende Zeichen in Folge werden verworfen (Zalgo).
     static let maxCombiningRun = 4
+    /// Wie viele ZWJ/ZWNJ je Feld bleiben (eine Familien-Emoji-Sequenz braucht 3).
+    static let maxJoiners = 8
     /// Längere Dauern sind unglaubwürdig (und würden die Anzeige sprengen).
     static let maxDuration: TimeInterval = 48 * 3600
     static let maxArtworkBase64Bytes = 2 * 1024 * 1024
@@ -85,30 +87,51 @@ struct NowPlayingInfo: Equatable, Sendable {
     private static func finiteOrZero(_ d: Double) -> Double { d.isFinite ? d : 0 }
 
     /// Kürzen, Steuer-/Format-/Richtungszeichen und Zeilentrenner weg, Zalgo begrenzen.
+    /// Ausnahme: ZWJ/ZWNJ (U+200D/U+200C) bleiben, wenn davor und danach ein behaltenes Zeichen steht
+    /// (Emoji-Sequenzen, persische/indische Schrift), höchstens `maxJoiners` je Feld.
     /// Reihenfolge wichtig: erst Skalare begrenzen, dann filtern (sonst wäre ein 4-MB-Titel schon im Speicher).
     static func sanitize(_ s: String?) -> String? {
         guard let s else { return nil }
+        let scalars = Array(s.unicodeScalars.prefix(maxScalarsScanned))
         var kept = String.UnicodeScalarView()
         var marks = 0
-        for scalar in s.unicodeScalars.prefix(maxScalarsScanned) {
-            // Cc + Cf (u. a. LRM/RLM/ALM, ZWSP, BOM, U+202A–202E, U+2066–2069) und Zeilentrenner
-            if CharacterSet.controlCharacters.contains(scalar) || scalar.value == 0x2028 || scalar.value == 0x2029 {
+        var joiners = 0
+        var previousKept = false
+        for (index, scalar) in scalars.enumerated() {
+            if isStripped(scalar) {
+                // Verbinder nur zwischen zwei Zeichen, die selbst bleiben (kein Rand, kein Doppel).
+                let isJoiner = scalar.value == 0x200C || scalar.value == 0x200D
+                let nextIsText = index + 1 < scalars.count && !isStripped(scalars[index + 1])
+                guard isJoiner, previousKept, nextIsText, joiners < maxJoiners else {
+                    previousKept = false
+                    continue
+                }
+                joiners += 1
+                kept.append(scalar)
+                marks = 0
+                previousKept = false   // zwei Verbinder nacheinander ausgeschlossen
                 continue
             }
             let category = scalar.properties.generalCategory
             if category == .nonspacingMark || category == .enclosingMark {
                 marks += 1
-                if marks > maxCombiningRun { continue }
+                if marks > maxCombiningRun { previousKept = false; continue }
             } else {
                 marks = 0
             }
             kept.append(scalar)
+            previousKept = true
         }
         let cleaned = String(kept).trimmingCharacters(in: .whitespacesAndNewlines)
         guard !cleaned.isEmpty else { return nil }
         var out = String(cleaned.prefix(maxTextLength))
         while out.utf8.count > maxTextBytes { out.removeLast() }
         return out.isEmpty ? nil : out
+    }
+
+    /// Cc + Cf (u. a. LRM/RLM/ALM, ZWSP, BOM, ZWJ/ZWNJ, U+202A–202E, U+2066–2069) und Zeilentrenner.
+    private static func isStripped(_ scalar: Unicode.Scalar) -> Bool {
+        CharacterSet.controlCharacters.contains(scalar) || scalar.value == 0x2028 || scalar.value == 0x2029
     }
 
     /// Nur plausible Bundle-IDs weiterreichen (gleiche Prüfung wie bei den Link-Regeln).
