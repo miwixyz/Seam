@@ -480,7 +480,7 @@ gesetzt).
   ist die Spulposition als formatierte Zahl. Automation-Freigabe nur für Spotify und Music,
   angefragt erst, wenn der Rückfall greift.
 - **E17g – Protokoll ohne Inhalte (wie E11).** Ins Protokoll nur Zustandswechsel (Adapter an/aus,
-  Rückfall, Prüfsumme falsch, Zeilen verworfen) und die Bundle-ID der Quelle – **nie Titel,
+  Rückfall, Signatur ungültig, Zeilen verworfen) und die Bundle-ID der Quelle – **nie Titel,
   Interpret oder Cover**: was Michael hört und sieht, ist privat.
 - **E17h – Kindprozess sauber führen.** Beim Beenden `terminate()` + Wartezeit, dann `kill`.
   Neustart nach Abbruch mit wachsender Pause (1, 5, 30 s), nach 3 Abbrüchen in Folge Rückfall.
