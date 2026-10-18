@@ -768,6 +768,11 @@ final class MediaAdapterTests: XCTestCase {
                        [paths.script.path, paths.framework.path, paths.testClient.path, "test"])
     }
 
+    func testCleanEnvironmentHasNoPerlVariables() {
+        // E17b (Review 18.10.): PERL5OPT/PERL5LIB per `launchctl setenv` würden sonst fremden Code laden.
+        XCTAssertEqual(MediaAdapter.cleanEnvironment, ["PATH": "/usr/bin:/bin"])
+    }
+
     func testCommandAndSeekArguments() {
         XCTAssertEqual(MediaAdapter.arguments(paths, .send(.toggle)).suffix(2), ["send", "2"])
         // Perl-Skript erwartet Mikrosekunden (gemessen 18.10.), begrenzt auf ≥ 0.
@@ -784,6 +789,7 @@ final class MediaAdapterTests: XCTestCase {
 ```swift
 import Foundation
 import OSLog
+import Security
 
 /// Führt `/usr/bin/perl mediaremote-adapter.pl …` als Kindprozess (docs/SECURE-DESIGN.md E17).
 /// Pfade nur aus dem signierten Bundle, Argumente fest, keine Shell (E17b).
@@ -810,6 +816,9 @@ final class MediaAdapter {
 
     private static let log = Logger(subsystem: "dev.mwlr.seam", category: "medien")
     nonisolated static let perl = URL(fileURLWithPath: "/usr/bin/perl")
+    /// Feste Umgebung für JEDEN Kindprozess (E17b, Review 18.10.): Seam erbt sonst z. B.
+    /// `PERL5OPT=-M…` aus `launchctl setenv` und Perl lädt fremden Code – ganz ohne Eingriff ins Bundle.
+    nonisolated static let cleanEnvironment = ["PATH": "/usr/bin:/bin"]
 
     var onInfo: ((NowPlayingInfo?) -> Void)?
     var onState: ((State) -> Void)?
@@ -846,16 +855,27 @@ final class MediaAdapter {
         stopped = false
         state = .starting
         guard let p = Paths.bundled() else { return fail("Adapter fehlt im Programmpaket") }
-        guard BundleIntegrity.isIntact(Bundle.main.bundleURL) else {
-            return fail("Signatur des Programmpakets ungültig – Adapter nicht gestartet")
-        }
         paths = p
-        Self.killOrphans(scriptPath: p.script.path)
         Task {
+            guard await self.verified() else { return }
+            await Task.detached { Self.killOrphans(scriptPath: p.script.path) }.value
             let ok = await Self.runTest(p)
             guard !self.stopped else { return }
             if ok { self.launchStream() } else { self.fail("macOS blockiert den Zugriff auf die Wiedergabe") }
         }
+    }
+
+    /// E17a: Bundle-Signatur inkl. Team-Anforderung, vor JEDEM Perl-Start, außerhalb des
+    /// Hauptthreads (30–50 ms gemessen, Review 18.10.).
+    private func verified() async -> Bool {
+        let url = Bundle.main.bundleURL
+        let status = await Task.detached { BundleIntegrity.check(url) }.value
+        guard !stopped else { return false }
+        guard status == errSecSuccess else {
+            fail("Signatur des Programmpakets ungültig (OSStatus \(status)) – Adapter nicht gestartet")
+            return false
+        }
+        return true
     }
 
     func stop() {
@@ -869,14 +889,18 @@ final class MediaAdapter {
         if case .stream = call { return }
         if case .test = call { return }
         let args = Self.arguments(p, call)
-        Task.detached {
-            let proc = Process()
-            proc.executableURL = Self.perl
-            proc.arguments = args
-            proc.standardOutput = FileHandle.nullDevice
-            proc.standardError = FileHandle.nullDevice
-            try? proc.run()
-            proc.waitUntilExit()
+        Task {
+            guard await self.verified() else { return }
+            await Task.detached {
+                let proc = Process()
+                proc.executableURL = Self.perl
+                proc.arguments = args
+                proc.environment = Self.cleanEnvironment
+                proc.standardOutput = FileHandle.nullDevice
+                proc.standardError = FileHandle.nullDevice
+                try? proc.run()
+                proc.waitUntilExit()
+            }.value
         }
     }
 
@@ -894,6 +918,7 @@ final class MediaAdapter {
         let proc = Process()
         proc.executableURL = Self.perl
         proc.arguments = Self.arguments(p, .stream)
+        proc.environment = Self.cleanEnvironment
         let out = Pipe()
         proc.standardOutput = out
         proc.standardError = FileHandle.nullDevice
@@ -945,7 +970,7 @@ final class MediaAdapter {
         state = .starting
         Task {
             try? await Task.sleep(for: .seconds(delay))
-            guard gen == self.generation, !self.stopped else { return }
+            guard gen == self.generation, !self.stopped, await self.verified() else { return }
             self.launchStream()
         }
     }
@@ -967,6 +992,7 @@ final class MediaAdapter {
             let proc = Process()
             proc.executableURL = perl
             proc.arguments = args
+            proc.environment = cleanEnvironment
             proc.standardOutput = FileHandle.nullDevice
             proc.standardError = FileHandle.nullDevice
             let done = DispatchGroup()
@@ -987,6 +1013,7 @@ final class MediaAdapter {
         let pg = Process()
         pg.executableURL = URL(fileURLWithPath: "/usr/bin/pgrep")
         pg.arguments = ["-f", scriptPath]
+        pg.environment = cleanEnvironment
         let out = Pipe()
         pg.standardOutput = out
         guard (try? pg.run()) != nil else { return }
