@@ -450,19 +450,17 @@ gesetzt).
                                  [IslandPanel: Text(verbatim:), Cover]
 ```
 
-- **E17a – Prüfsumme vor jedem Start (Kern).** `/usr/bin/perl` prüft keine Signatur und lädt das
+- **E17a – Bundle-Signatur vor jedem Start (Kern).** `/usr/bin/perl` prüft keine Signatur und lädt das
   Framework ohne Bibliotheksprüfung (belegt: die Homebrew-Fassung ist nur ad hoc signiert und
-  läuft trotzdem, 18.10.). Seam ist Kind-Prozess-„verantwortlich“; **vermutet, nicht
-  gemessen:** TCC rechnet dem Perl-Prozess dann Seams Freigaben zu (Bedienungshilfen,
-  Automation). Ein ausgetauschtes Skript in `Seam.app` liefe so mit Seams Macht. Deshalb:
-  SHA-256 von `mediaremote-adapter.pl` und der Framework-Binärdatei steht als Konstante im
-  signierten Seam-Binary; Seam liest beide Dateien, vergleicht, und startet nur bei Gleichheit.
-  Abweichung → kein Start, AppleScript-Rückfall, Hinweis in den Einstellungen, ein
-  Protokolleintrag. Die Konstante wird beim Einspielen einer neuen Adapter-Version vom Build
-  (`make`) neu erzeugt und mit committet. *Verworfen:* TCC-Verantwortung per
-  `responsibility_spawnattrs_setdisclaim` abgeben – private Schnittstelle. *Messen im Prototyp:*
-  erbt der Kindprozess die Freigabe wirklich? Ergebnis hier nachtragen; die Prüfsumme bleibt so
-  oder so (sie kostet ~1 ms).
+  läuft trotzdem, 18.10.). Seam ist Kind-Prozess-„verantwortlich“; **vermutet, nicht gemessen:**
+  TCC rechnet dem Perl-Prozess dann Seams Freigaben zu. Deshalb prüft Seam vor jedem Start
+  `SecStaticCodeCheckValidity` auf das eigene Bundle (verschachtelter Code + Ressourcen, strikt).
+  Ungültig → kein Start, Hinweis in den Einstellungen, ein Protokolleintrag.
+  *Verworfen:* eingebaute SHA-256-Prüfsumme – das Signieren verändert die Framework-Datei nach
+  dem Kompilieren, die Konstante wäre nie gültig (Fund 18.10. beim Planen). *Verworfen:*
+  `responsibility_spawnattrs_setdisclaim` – private Schnittstelle. *Restrisiko:* Zeitfenster
+  zwischen Prüfung und Laden durch Perl; braucht Schreibrecht auf Seam.app *und* exaktes Timing.
+  *Messen im Sichttest:* erbt der Kindprozess die Freigabe? Ergebnis hier nachtragen.
 - **E17b – Start ohne Shell.** `Process` mit `executableURL = /usr/bin/perl` (SIP-geschützt) und
   festem Argument-Array; Pfade nur aus `Bundle.main`. Steuerbefehle nur als feste IDs; `seek`
   als Zahl, auf 0…Dauer begrenzt, mit `String(format: "%.3f")` erzeugt. Nie Daten aus dem Strom
@@ -487,8 +485,8 @@ gesetzt).
 - **E17h – Kindprozess sauber führen.** Beim Beenden `terminate()` + Wartezeit, dann `kill`.
   Neustart nach Abbruch mit wachsender Pause (1, 5, 30 s), nach 3 Abbrüchen in Folge Rückfall.
   `test` mit 10 s Zeitlimit. Beim Start verwaiste Adapter-Prozesse **dieses** Bundles beenden –
-  Abgleich über den vollständigen Skriptpfad per `sysctl`/`proc_pidpath`, nicht per `pkill -f`
-  (trifft sonst Fremdes).
+  Abgleich über den vollständigen Skriptpfad per `pgrep -f <vollständiger Skriptpfad im Bundle>`
+  ohne Shell, eigene PID ausgeschlossen – nicht per `pkill -f` auf einen Kurznamen (trifft sonst Fremdes).
 - **E17i – Fenster stört nichts.** `NSPanel` nicht aktivierend; im Zustand „unsichtbar“
   `ignoresMouseEvents = true`, damit die Menüleiste darunter klickbar bleibt.
 
