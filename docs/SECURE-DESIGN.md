@@ -428,6 +428,90 @@ bekannter Namen, Unbekanntes verworfen (Test).
 macOS beim nächsten Link selbst auslöst. Fenster- und Link-Funktion teilen einen Prozess und
 einen Release-Takt — Michaels Wahl („In Seam“), Rückfrage gestellt.
 
+### E17 – Mediensteuerung in der Notch (0.7, Durchgang 2026-10-18, VOR dem Code)
+
+Spezifikation: `specs/2026-10-18-notch-mediensteuerung.md`. Seam zeigt in der Notch (bzw. als Pille
+oben mittig) den laufenden Titel und steuert die Wiedergabe. Apple bietet dafür keine öffentliche
+Schnittstelle; Seam nutzt wie Boring Notch/Cyclop `mediaremote-adapter` (BSD-3), der über den
+systemeigenen `/usr/bin/perl` an `MediaRemote.framework` kommt. Rückfall: AppleScript für
+Spotify/Music.
+
+**Was neu ist:** Seam startet erstmals einen **Kindprozess**, und erstmals fließen **Texte und
+Bilder fremder Herkunft** in Seam (Titel, Interpret, Cover – bei Browsern frei von jeder Website
+gesetzt).
+
+```
+[Websites / Apps] ─(11) Now-Playing-Daten─▶ [MediaRemote] ─▶ [/usr/bin/perl + Adapter (Bundle)]
+                                                                 │ (12) JSON-Zeilen, stdout
+                                                                 ▼
+[Nutzer: Klick in Insel] ─(13)─▶ [Seam: NowPlayingModel / MediaCommands] ─(14) feste Befehle─▶ [Adapter]
+                                        │ (15) AppleScript (fest im Code) ─▶ [Spotify / Music]
+                                        ▼
+                                 [IslandPanel: Text(verbatim:), Cover]
+```
+
+- **E17a – Prüfsumme vor jedem Start (Kern).** `/usr/bin/perl` prüft keine Signatur und lädt das
+  Framework ohne Bibliotheksprüfung (belegt: die Homebrew-Fassung ist nur ad hoc signiert und
+  läuft trotzdem, 18.10.). Seam ist Kind-Prozess-„verantwortlich“; **vermutet, nicht
+  gemessen:** TCC rechnet dem Perl-Prozess dann Seams Freigaben zu (Bedienungshilfen,
+  Automation). Ein ausgetauschtes Skript in `Seam.app` liefe so mit Seams Macht. Deshalb:
+  SHA-256 von `mediaremote-adapter.pl` und der Framework-Binärdatei steht als Konstante im
+  signierten Seam-Binary; Seam liest beide Dateien, vergleicht, und startet nur bei Gleichheit.
+  Abweichung → kein Start, AppleScript-Rückfall, Hinweis in den Einstellungen, ein
+  Protokolleintrag. Die Konstante wird beim Einspielen einer neuen Adapter-Version vom Build
+  (`make`) neu erzeugt und mit committet. *Verworfen:* TCC-Verantwortung per
+  `responsibility_spawnattrs_setdisclaim` abgeben – private Schnittstelle. *Messen im Prototyp:*
+  erbt der Kindprozess die Freigabe wirklich? Ergebnis hier nachtragen; die Prüfsumme bleibt so
+  oder so (sie kostet ~1 ms).
+- **E17b – Start ohne Shell.** `Process` mit `executableURL = /usr/bin/perl` (SIP-geschützt) und
+  festem Argument-Array; Pfade nur aus `Bundle.main`. Steuerbefehle nur als feste IDs; `seek`
+  als Zahl, auf 0…Dauer begrenzt, mit `String(format: "%.3f")` erzeugt. Nie Daten aus dem Strom
+  in Argumente.
+- **E17c – Strom als nicht vertrauenswürdig lesen.** Zeilenweise, **max. 4 MB je Zeile**
+  (längere verwerfen + zählen); `JSONDecoder` in ein `Codable`-Struct mit optionalen Feldern
+  (kein `[String: Any]`); Texte auf 300 Zeichen kürzen, Steuerzeichen und
+  Richtungs-Überschreibungen (U+202A–202E, U+2066–2069) entfernen.
+- **E17d – Anzeige ohne Interpretation.** Titel/Interpret nur über `Text(verbatim:)` – SwiftUI
+  würde Markdown in `LocalizedStringKey` auswerten. Kein `AttributedString(markdown:)`, keine
+  Links.
+- **E17e – Cover begrenzt dekodieren.** Base64 ≤ 2 MB, sonst kein Cover. Dekodieren über
+  ImageIO (`CGImageSourceCreateWithData`), nur Typ JPEG/PNG/HEIC akzeptieren,
+  `CGImageSourceCreateThumbnailAtIndex` mit max. 256 px. **Nie URLs aus dem Strom laden**
+  (kein `artworkURL`-Abruf → kein SSRF, kein Tracking-Pixel).
+- **E17f – AppleScript fest im Code.** Rückfall-Skripte sind Konstanten; einzige variable Größe
+  ist die Spulposition als formatierte Zahl. Automation-Freigabe nur für Spotify und Music,
+  angefragt erst, wenn der Rückfall greift.
+- **E17g – Protokoll ohne Inhalte (wie E11).** Ins Protokoll nur Zustandswechsel (Adapter an/aus,
+  Rückfall, Prüfsumme falsch, Zeilen verworfen) und die Bundle-ID der Quelle – **nie Titel,
+  Interpret oder Cover**: was Michael hört und sieht, ist privat.
+- **E17h – Kindprozess sauber führen.** Beim Beenden `terminate()` + Wartezeit, dann `kill`.
+  Neustart nach Abbruch mit wachsender Pause (1, 5, 30 s), nach 3 Abbrüchen in Folge Rückfall.
+  `test` mit 10 s Zeitlimit. Beim Start verwaiste Adapter-Prozesse **dieses** Bundles beenden –
+  Abgleich über den vollständigen Skriptpfad per `sysctl`/`proc_pidpath`, nicht per `pkill -f`
+  (trifft sonst Fremdes).
+- **E17i – Fenster stört nichts.** `NSPanel` nicht aktivierend; im Zustand „unsichtbar“
+  `ignoresMouseEvents = true`, damit die Menüleiste darunter klickbar bleibt.
+
+**STRIDE für die neuen Grenzen (11–15):**
+
+| | Grenze | Bedrohung | Antwort |
+|---|---|---|---|
+| **S** | Bundle → Perl | ausgetauschtes Skript/Framework gibt sich als Adapter aus | E17a |
+| **T** | Website → Titel | manipulierte Titel (Steuerzeichen, RTL-Tricks, Markdown) | E17c, E17d |
+| **R** | – | Wechsel auf Rückfall ohne Spur | E17g: jeder Wechsel einmal protokolliert |
+| **I** | Seam → Protokoll | Hörgewohnheiten im Log | E17g |
+| **I** | Strom → Netz | Cover-URL lädt Tracking-Pixel | E17e: keine URLs |
+| **D** | Adapter → Seam | Flut, Riesenzeilen, Hänger, Absturzschleife | E17c, E17h, `--debounce=100` |
+| **E** | Perl als Kind | fremder Code mit Seams Freigaben | E17a, E17b |
+| **E** | Seam → Spotify/Music | AppleScript-Einschleusung | E17f |
+
+**Negativraum:** (1) Apple duldet den Perl-Weg weiter – wenn nicht, greift der Rückfall, nichts
+bricht. (2) Der Adapter-Autor bleibt vertrauenswürdig – deshalb Quelltext eingespielt statt
+geladen, jede neue Version per Diff gelesen (Skript 290 Zeilen, Stand 0.7.7) und die Prüfsumme erneuert.
+(3) Schlimmster Einzelfall: Benutzerkonto kompromittiert → kann ohnehin Seam.app ersetzen; dann
+bricht die Signatur und TCC entzieht die Freigabe. E17a schließt die Lücke, dass der Perl-Weg
+diese Signaturprüfung umgehen würde.
+
 ### Code-Audit 2026-10-09 (`/code-audit --deep`)
 
 5 Prüfer, 55 Kandidaten, je 2 Skeptiker, 37 bestätigt, alle behoben. Sicherheitsrelevant:
@@ -444,6 +528,8 @@ ab Start, Freigabe wird laufend überwacht (Negativraum 4), E15 neu. `rafter run
 | Tastenkürzel-Bibliothek (z. B. `KeyboardShortcuts`) | **verworfen für Phase 1**, eigener Wrapper um `RegisterEventHotKey` (~100 Zeilen) | Phase 1 nutzt feste Magnet-Kürzel, ein Aufnahmefeld kommt später. Weniger Fremdcode in einer App mit Systemrechten |
 | Rectangle (MIT) | **lesen, nicht einbinden**. Einzelne Rechenwege (Zonen, Drittel, Hochkant) dürfen mit Lizenzhinweis in `THIRD-PARTY-LICENSES.md` übernommen werden | ausgereifte Lösung derselben Aufgaben, Lizenz erlaubt es |
 | Schrift Plus Jakarta Sans | wie Kalli, SIL OFL | App-Familie |
+| `mediaremote-adapter` (BSD-3, `github.com/ungive/mediaremote-adapter`) | **Quelltext eingespielt** (`Vendor/mediaremote-adapter/`, fester Commit-SHA, Lizenz in `THIRD-PARTY-LICENSES.md`), Framework von Seams Build gebaut und mit Seams Developer ID signiert; neue Version nur per gelesenem Diff + neuer Prüfsumme (E17a) | einziger bekannter Weg zu systemweiten Now-Playing-Daten seit macOS 15.4; ein Autor, ~290 Sterne → nicht aus der Registry, sondern eingespielt und geprüft. Kein vorgebautes Binary |
+| Notch-Apps Boring Notch, DynamicNotch, Atoll, FunNotch, NotchMore (GPL-3.0) | **nur lesen**, kein Code | GPL wäre mit Seams MIT-Lizenz unverträglich |
 
 Kein Paket wird nach einem von einem Sprachmodell vorgeschlagenen Namen installiert, nur nach der
 Adresse aus dem offiziellen README (Slopsquat).
