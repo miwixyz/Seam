@@ -35,7 +35,7 @@ final class LineSplitterTests: XCTestCase {
         XCTAssertEqual(s.dropped, 1)
     }
 
-    func testLargeLineFastEnough() {
+    func testLargeLineAcrossManyChunks() {
         let line = Data(repeating: 0x61, count: 2_000_000)
         var input = line
         input.append(0x0A)
@@ -49,5 +49,18 @@ final class LineSplitterTests: XCTestCase {
         }
         XCTAssertEqual(lines, [line])
         XCTAssertEqual(s.dropped, 0)
+    }
+
+    func testOverlongByAccumulationAcrossChunks() {
+        var s = LineSplitter(maxLineBytes: 5)
+        XCTAssertEqual(s.feed(Data("123".utf8)), [])
+        XCTAssertEqual(s.feed(Data("456\nok\n".utf8)), [Data("ok".utf8)])
+        XCTAssertEqual(s.dropped, 1)
+    }
+
+    func testNewlineAsFirstByteOfChunk() {
+        var s = LineSplitter(maxLineBytes: 10)
+        XCTAssertEqual(s.feed(Data("ab".utf8)), [])
+        XCTAssertEqual(s.feed(Data("\ncd\n".utf8)), [Data("ab".utf8), Data("cd".utf8)])
     }
 }
