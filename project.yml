@@ -112,8 +112,10 @@ targets:
         SKIP_INSTALL: YES
         ENABLE_HARDENED_RUNTIME: YES
         GCC_TREAT_WARNINGS_AS_ERRORS: NO
+        # Fremdcode bleibt unverändert; seine ~40 Warnungen würden echte Seam-Warnungen verdecken.
+        GCC_WARN_INHIBIT_ALL_WARNINGS: YES
 
-  # Abhängigkeiten wie im Upstream-CMakeLists (Foundation + MediaPlayer).
+  # Abhängigkeiten wie in Upstreams CMakeLists.txt (nicht eingespielt): Foundation + MediaPlayer.
   MediaRemoteAdapterTestClient:
     type: tool
     platform: macOS
@@ -125,6 +127,7 @@ targets:
     settings:
       base:
         PRODUCT_NAME: MediaRemoteAdapterTestClient
+        GCC_WARN_INHIBIT_ALL_WARNINGS: YES
         PRODUCT_BUNDLE_IDENTIFIER: dev.mwlr.seam.mediaremoteadapter.testclient
         CLANG_ENABLE_OBJC_ARC: YES
         HEADER_SEARCH_PATHS: "$(SRCROOT)/Vendor/mediaremote-adapter/src $(SRCROOT)/Vendor/mediaremote-adapter/include"
