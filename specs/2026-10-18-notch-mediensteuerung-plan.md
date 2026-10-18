@@ -1659,6 +1659,263 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 
 ---
 
+### Task 11a: AppleScript-Rückfall für Spotify und Musik (Michael, 18.10.: „gleich mitbauen“)
+
+**Files:**
+- Create: `Seam/Notch/AppleScriptSource.swift`
+- Test: `SeamTests/AppleScriptSourceTests.swift`
+- Modify: `Seam/Notch/NowPlayingModel.swift` (Umschalten)
+- Modify: `Seam/Resources/Seam.entitlements`, `Seam/Resources/Info.plist`, `scripts/release.sh:192-196`, `docs/SECURE-DESIGN.md` (E8, E17f)
+
+Greift nur, wenn der Adapter `unavailable` meldet. Fragt nur Apps ab, die **schon laufen** (`tell application` würde sie sonst starten). NSAppleScript läuft auf einer eigenen seriellen Queue – die erste Abfrage wartet auf den Automation-Dialog und darf den Hauptthread nicht blockieren.
+
+- [ ] **Step 1: Failing test**
+
+```swift
+import XCTest
+@testable import Seam
+
+/// E17f: Antworten der Rückfall-Skripte und feste Befehle.
+final class AppleScriptSourceTests: XCTestCase {
+    private let sep = "\u{1F}"
+    private let now = Date(timeIntervalSince1970: 1000)
+
+    func testSpotifyDurationInMilliseconds() throws {
+        let raw = ["Beispieltitel Eins", "Testband", "206937", "30.5", "playing"].joined(separator: sep)
+        let i = try XCTUnwrap(AppleScriptSource.parse(raw, bundleID: "com.spotify.client", now: now))
+        XCTAssertEqual(try XCTUnwrap(i.duration), 206.937, accuracy: 0.001)
+        XCTAssertEqual(i.elapsed(at: now), 30.5, accuracy: 0.001)
+        XCTAssertTrue(i.isPlaying)
+        XCTAssertEqual(i.appBundleID, "com.spotify.client")
+    }
+
+    func testMusicDurationInSecondsAndPaused() throws {
+        let raw = ["Beispieltitel Zwei", "Beispielkünstler", "245.3", "12", "paused"].joined(separator: sep)
+        let i = try XCTUnwrap(AppleScriptSource.parse(raw, bundleID: "com.apple.Music", now: now))
+        XCTAssertEqual(try XCTUnwrap(i.duration), 245.3, accuracy: 0.001)
+        XCTAssertFalse(i.isPlaying)
+    }
+
+    func testStoppedOrGarbageIsNil() {
+        XCTAssertNil(AppleScriptSource.parse("", bundleID: "com.apple.Music", now: now))
+        XCTAssertNil(AppleScriptSource.parse("nur ein feld", bundleID: "com.apple.Music", now: now))
+    }
+
+    func testSeekScriptIsNumberOnly() {
+        XCTAssertTrue(AppleScriptSource.script(.seek(61.5), bundleID: "com.apple.Music").contains("set player position to 61.500"))
+        XCTAssertTrue(AppleScriptSource.script(.seek(-4), bundleID: "com.apple.Music").contains("set player position to 0.000"))
+        XCTAssertTrue(AppleScriptSource.script(.send(.next), bundleID: "com.spotify.client").contains("next track"))
+    }
+}
+```
+
+- [ ] **Step 2: Run – expect FAIL** (`-only-testing:SeamTests/AppleScriptSourceTests`)
+
+- [ ] **Step 3: Implementation**
+
+```swift
+import AppKit
+import OSLog
+
+/// Rückfall ohne Adapter (E17f): Spotify und Musik per AppleScript. Alle Skripte sind
+/// Konstanten; einzige variable Größe ist die Spulposition als formatierte Zahl.
+@MainActor
+final class AppleScriptSource {
+
+    nonisolated static let supported = ["com.spotify.client", "com.apple.Music"]
+    private static let log = Logger(subsystem: "dev.mwlr.seam", category: "medien")
+    private nonisolated static let sep = "\u{1F}"
+
+    var onInfo: ((NowPlayingInfo?) -> Void)?
+    /// Gesetzt, wenn der Nutzer die Automation verweigert hat (Fehler -1743).
+    var onDenied: (() -> Void)?
+
+    private let queue = DispatchQueue(label: "dev.mwlr.seam.applescript")
+    private var timer: Timer?
+    private var active: String?
+    private var denied = Set<String>()
+
+    func start() {
+        guard timer == nil else { return }
+        let t = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.poll() }
+        }
+        t.tolerance = 0.3
+        timer = t
+        poll()
+    }
+
+    func stop() {
+        timer?.invalidate()
+        timer = nil
+        active = nil
+    }
+
+    func perform(_ call: MediaAdapter.Call) {
+        guard let id = active else { return }
+        let source = Self.script(call, bundleID: id)
+        queue.async { _ = Self.run(source) }
+    }
+
+    private func poll() {
+        let running = Set(NSWorkspace.shared.runningApplications.compactMap(\.bundleIdentifier))
+        let candidates = Self.supported.filter { running.contains($0) && !denied.contains($0) }
+        guard !candidates.isEmpty else { active = nil; onInfo?(nil); return }
+        queue.async { [weak self] in
+            var best: (String, NowPlayingInfo)?
+            var deniedNow: [String] = []
+            for id in candidates {
+                let result = Self.run(Self.script(.stream, bundleID: id))
+                if result.error == -1743 { deniedNow.append(id); continue }
+                if let info = result.text.flatMap({ Self.parse($0, bundleID: id, now: Date()) }),
+                   best == nil || (info.isPlaying && !(best?.1.isPlaying ?? false)) {
+                    best = (id, info)
+                }
+            }
+            DispatchQueue.main.async { MainActor.assumeIsolated {
+                guard let self, self.timer != nil else { return }
+                if !deniedNow.isEmpty {
+                    self.denied.formUnion(deniedNow)
+                    Self.log.error("Automation verweigert für \(deniedNow.joined(separator: ","), privacy: .public)")
+                    self.onDenied?()
+                }
+                self.active = best?.0
+                self.onInfo?(best?.1)
+            } }
+        }
+    }
+
+    // MARK: Reine Teile (getestet)
+
+    nonisolated static func script(_ call: MediaAdapter.Call, bundleID: String) -> String {
+        let body: String
+        switch call {
+        case .stream, .test:
+            body = """
+            if player state is stopped then return ""
+            set t to current track
+            set s to ASCII character 31
+            return (name of t) & s & (artist of t) & s & (duration of t) & s & (player position) & s & (player state as string)
+            """
+        case .send(.toggle): body = "playpause"
+        case .send(.play): body = "play"
+        case .send(.pause): body = "pause"
+        case .send(.next): body = "next track"
+        case .send(.previous): body = "previous track"
+        case .seek(let sec): body = "set player position to " + String(format: "%.3f", locale: Locale(identifier: "en_US_POSIX"), max(0, sec))
+        }
+        return "tell application id \"\(bundleID)\"\n\(body)\nend tell"
+    }
+
+    /// Spotify liefert die Dauer in Millisekunden, Musik in Sekunden.
+    nonisolated static func parse(_ raw: String, bundleID: String, now: Date) -> NowPlayingInfo? {
+        let f = raw.components(separatedBy: sep)
+        guard f.count == 5, let title = NowPlayingInfo.sanitize(f[0]) else { return nil }
+        let rawDur = Double(f[2].replacingOccurrences(of: ",", with: "."))
+        let dur = rawDur.map { bundleID == "com.spotify.client" ? $0 / 1000 : $0 }
+        let pos = Double(f[3].replacingOccurrences(of: ",", with: ".")) ?? 0
+        let playing = f[4] == "playing"
+        return NowPlayingInfo(title: title, artist: NowPlayingInfo.sanitize(f[1]), album: nil,
+                              appBundleID: bundleID, isPlaying: playing,
+                              duration: dur.flatMap { $0 > 0 ? $0 : nil },
+                              elapsedAtStamp: pos, stamp: now, rate: playing ? 1 : 0,
+                              contentID: nil, artworkBase64: nil)
+    }
+
+    private nonisolated static func run(_ source: String) -> (text: String?, error: Int?) {
+        var err: NSDictionary?
+        let out = NSAppleScript(source: source)?.executeAndReturnError(&err)
+        return (out?.stringValue, err?[NSAppleScript.errorNumber] as? Int)
+    }
+}
+```
+
+- [ ] **Step 4: Run – expect PASS**
+
+- [ ] **Step 5: Im Modell umschalten** (`Seam/Notch/NowPlayingModel.swift`)
+
+Eigenschaft ergänzen:
+```swift
+    @ObservationIgnored private let fallback = AppleScriptSource()
+    @ObservationIgnored private var usingFallback = false
+```
+`init()` ersetzen durch:
+```swift
+    init() {
+        adapter.onInfo = { [weak self] i in self?.receive(i) }
+        fallback.onInfo = { [weak self] i in self?.receive(i) }
+        fallback.onDenied = { [weak self] in
+            self?.unavailableReason = "Automation für Spotify/Musik nicht erlaubt (Systemeinstellungen → Datenschutz → Automation)"
+        }
+        adapter.onState = { [weak self] s in
+            guard let self else { return }
+            if case .unavailable(let r) = s {
+                self.unavailableReason = "\(r) – nur Spotify und Musik"
+                self.usingFallback = true
+                self.fallback.start()
+            } else {
+                self.unavailableReason = nil
+                self.usingFallback = false
+                self.fallback.stop()
+            }
+        }
+    }
+```
+`stop()` ergänzen um `fallback.stop()` und `usingFallback = false`. Die vier Befehle ersetzen durch:
+```swift
+    func playPause() { route(.send(.toggle)) }
+    func next() { route(.send(.next)) }
+    func previous() { route(.send(.previous)) }
+    func seek(to seconds: TimeInterval) { route(.seek(seconds)) }
+
+    private func route(_ call: MediaAdapter.Call) {
+        if usingFallback { fallback.perform(call) } else { adapter.perform(call) }
+    }
+```
+
+- [ ] **Step 6: Berechtigung genau dieser einen Art zulassen**
+
+`Seam/Resources/Seam.entitlements` – Kommentar anpassen und Schlüssel ergänzen:
+```xml
+	<!-- Keine App Sandbox (Bedienungshilfen). KEINE Ausnahme von der Hardened Runtime
+	     (keine disable-library-validation, keine allow-dyld-environment-variables) – E8.
+	     Einzige Berechtigung: Apple Events senden, für den Rückfall der Mediensteuerung
+	     (Spotify/Musik, E17f). Jede Ziel-App fragt macOS einzeln beim Nutzer an. -->
+	<key>com.apple.security.automation.apple-events</key>
+	<true/>
+```
+`Seam/Resources/Info.plist` – vor `</dict>`:
+```xml
+	<key>NSAppleEventsUsageDescription</key>
+	<string>Seam steuert Spotify und Musik in der Notch, wenn macOS den systemweiten Zugriff sperrt.</string>
+```
+`scripts/release.sh` – die E8-Prüfung (Zeilen 192–196) ersetzen durch:
+```sh
+# E8 maschinell (Code-Audit 09.10., S3; ab 0.7 E17f): genau EINE Berechtigung erlaubt –
+# Apple Events senden. Jede Ausnahme wie disable-library-validation würde Code-Einschleusung
+# erlauben, samt Bedienungshilfen-Freigabe.
+ENTS="$(codesign -d --entitlements - --xml "${APP_PATH}" 2>/dev/null | grep -o '<key>[^<]*</key>' \
+    | grep -v '^<key>com.apple.security.automation.apple-events</key>$' || true)"
+[ -z "${ENTS}" ] || fail "Unerwartete Berechtigungen in der App: ${ENTS} (SECURE-DESIGN E8/E17f)"
+echo "  ✓ Developer ID (Team LTKJ6Z2VYB) + Hardened Runtime, nur Apple-Events-Berechtigung"
+```
+
+- [ ] **Step 7: SECURE-DESIGN nachziehen** – in E8 einen Satz anhängen: „Ab 0.7 (E17f) trägt Seam genau eine Berechtigung, `com.apple.security.automation.apple-events`; `release.sh` lässt nur diese zu.“ In **E17f** ergänzen: „Berechtigung `automation.apple-events` (Michael, 18.10.: Rückfall gleich mitbauen). Skripte nur an `com.spotify.client`/`com.apple.Music`, nur an laufende Apps, eigene serielle Queue.“
+
+- [ ] **Step 8: Prüfen + Commit**
+
+```bash
+make test 2>&1 | grep -E 'Executed|failed' | tail -3 && make lint
+make build >/dev/null 2>&1 && codesign -d --entitlements - --xml build/Build/Products/Debug/Seam.app 2>/dev/null | grep -o '<key>[^<]*</key>' || echo "(unsigniert gebaut – Prüfung im Sichttest/Release)"
+git add Seam/Notch/AppleScriptSource.swift SeamTests/AppleScriptSourceTests.swift Seam/Notch/NowPlayingModel.swift \
+  Seam/Resources/Seam.entitlements Seam/Resources/Info.plist scripts/release.sh docs/SECURE-DESIGN.md
+git commit -m "AppleScript-Rueckfall Spotify/Musik, einzige Berechtigung apple-events (E17f)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+```
+
+---
+
 ### Task 12: Einstellung „Musik in der Notch“ + Verdrahtung
 
 **Files:**
@@ -1839,6 +2096,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 | 11 | Menüleiste neben der Insel | Menüs links/rechts bleiben klickbar |
 | 12 | Skript im Testbundle ändern (`echo >> …/mediaremote-adapter.pl`), Seam neu starten | kein Adapter, Hinweis in den Einstellungen |
 | 13 | Protokoll | `log show --last 5m --predicate 'subsystem == "dev.mwlr.seam" AND category == "medien"'` enthält **keine** Titel |
+| 13b | Adapter-Pfad sperren (Skript im Testbundle ändern, Nr. 12) und Spotify abspielen | Rückfall: Insel zeigt Spotify, macOS fragt einmal nach Automation |
 | 14 | E17a-Messung: erbt der Perl-Prozess Seams Freigabe? | In Systemeinstellungen → Datenschutz → Bedienungshilfen nachsehen, ob „perl“ auftaucht; `log stream --predicate 'subsystem == "com.apple.TCC"'` während des Adapter-Starts mitlesen und den „responsible“-Prozess notieren |
 
 - [ ] **Step 3: Ergebnisse festhalten** – Punkt 14 in `docs/SECURE-DESIGN.md` E17a nachtragen („gemessen 18.10.: …“), Abweichungen als neue Aufgaben. Commit:
@@ -1862,5 +2120,4 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 
 ## Bewusst nicht in diesem Plan
 
-- **AppleScript-Rückfall** (Spezifikation „Aufbau 1“): braucht die Berechtigung `com.apple.security.automation.apple-events`; `Seam.entitlements` ist bisher absichtlich leer (E8). Erst wenn Apple den Perl-Weg schließt – dann eigener Plan mit eigenem Sicherheitsdurchgang. Bis dahin zeigt Seam ehrlich „nicht verfügbar“.
 - Weitere Notch-Funktionen, Songtexte, echter Audiopegel, Kurzeinblendung bei Titelwechsel, Einstellungen je Bildschirm.
