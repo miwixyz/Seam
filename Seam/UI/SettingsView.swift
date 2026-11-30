@@ -19,6 +19,7 @@ struct SettingsView: View {
     @State private var linkError: String?
     @State private var hyperStatus = KeyHelper.status
     @State private var foreignKeyCopies: [URL] = []
+    @State private var testNotificationError: String?
 
     var body: some View {
         @Bindable var prefs = prefs
@@ -144,6 +145,7 @@ struct SettingsView: View {
                         .padding(.vertical, FamilyTheme.Space.s)
                 }
             }
+            notificationCard
         }
         .frame(width: 428)
         previewColumn
@@ -291,6 +293,33 @@ struct SettingsView: View {
                  color: FamilyTheme.textSecondary)
             if let linkError {
                 note(linkError, symbol: "exclamationmark.triangle", color: FamilyTheme.warning)
+            }
+        }
+    }
+
+    // MARK: - Mitteilungen (E25)
+
+    private var notificationCard: some View {
+        @Bindable var prefs = prefs
+        return card("Mitteilungen") {
+            row("Platz der Banner") {
+                Text(prefs.notificationPlacement.label).foregroundStyle(FamilyTheme.textSecondary)
+            }
+            HStack {
+                Spacer()
+                NotificationPlacementPicker(selection: $prefs.notificationPlacement)
+                    .onChange(of: prefs.notificationPlacement) { engine.applyNotificationPlacement() }
+                Spacer()
+            }
+            .padding(.vertical, FamilyTheme.Space.s)
+            divider
+            Button("Testmitteilung zeigen") {
+                Task { testNotificationError = await TestNotification.send() }
+            }
+            .buttonStyle(CardButtonStyle())
+            .padding(.vertical, FamilyTheme.Space.s)
+            if let testNotificationError {
+                note(testNotificationError, symbol: "exclamationmark.triangle", color: FamilyTheme.warning)
             }
         }
     }

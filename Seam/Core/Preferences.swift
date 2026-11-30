@@ -52,6 +52,7 @@ final class Preferences {
         static let deckEnabled = "deckEnabled"
         static let deckImageFolder = "deckImageFolder"
         static let deckPreview = "deckPreview"
+        static let notificationPlacement = "notificationPlacement"
     }
 
     private let defaults: UserDefaults
@@ -152,6 +153,10 @@ final class Preferences {
     func setDeckImageFolder(_ path: String?) {
         guard let path else { deckImageFolder = nil; return }
         if Self.validPath(path) { deckImageFolder = path }
+    }
+    /// Platz der Mitteilungsbanner (E25). Ab Werk macOS' Platz oben rechts = Seam fasst nichts an.
+    var notificationPlacement = NotificationPlacement.systemDefault {
+        didSet { defaults.set(notificationPlacement.rawValue, forKey: Key.notificationPlacement) }
     }
     /// Kürzel-Blatt (E24): ⌘ allein gehalten zeigt die Kürzel der vordersten App. Ab Werk aus (Michael, 22.11.).
     var commandSheetEnabled = false { didSet { defaults.set(commandSheetEnabled, forKey: Key.commandSheetEnabled) } }
@@ -366,6 +371,9 @@ final class Preferences {
          dockPreviewDelay, previewSize, spaceOrderPrevious, systemSwitcherOff) = Self.loadPreview(defaults)
         loadHyperKey()
         loadCommandSheet()
+        // E25: nur bekannte Plätze (STRIDE T), alles andere = macOS-Standard.
+        notificationPlacement = defaults.string(forKey: Key.notificationPlacement)
+            .flatMap(NotificationPlacement.init(rawValue:)) ?? .systemDefault
     }
 
     // MARK: - Umschalter, Dock-Vorschau, Space-Reihenfolge (E21)

@@ -369,3 +369,79 @@ private struct MenuReader {
         }
     }
 }
+
+// MARK: - Mitteilungsbanner (E25)
+
+/// Was im Banner-Fenster der Mitteilungszentrale steckt (E25a.3).
+enum NotificationContent: Equatable {
+    /// Noch nichts aufgebaut (direkt nach `AXWindowCreated`).
+    case empty
+    /// Nur Banner/Hinweise: Oberkante und Höhe des Stapels, Breite des breitesten Banners (AX).
+    case banners(CGRect)
+    /// Aufgeklappte Mitteilungszentrale oder unbekannter Aufbau: nicht verschieben.
+    case other
+}
+
+extension AXAccess {
+
+    /// Die Mitteilungszentrale: Kennung UND Programm unter `/System/` (E25a.1, STRIDE S).
+    static func notificationCenterProcess() -> pid_t? {
+        NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.notificationcenterui")
+            .first { $0.executableURL?.path.hasPrefix("/System/") == true }?.processIdentifier
+    }
+
+    /// Das Banner-Fenster (E25a.1): `AXWindow`/`AXSystemDialog` in der Größe eines Bildschirms.
+    /// Desktop-Widgets desselben Prozesses fallen heraus (andere Unterrolle, andere Größe).
+    static func notificationWindow(pid: pid_t, screenSizes: [CGSize]) -> AXUIElement? {
+        let app = AXUIElementCreateApplication(pid)
+        AXUIElementSetMessagingTimeout(app, AXWindow.timeout)
+        return elements(app, .windows).first { w in
+            AXUIElementSetMessagingTimeout(w, AXWindow.timeout)
+            guard string(w, .role) == "AXWindow", string(w, .subrole) == "AXSystemDialog",
+                  let s = size(w, .size) else { return false }
+            return screenSizes.contains(s)
+        }
+    }
+
+    /// Unterrollen der Banner (gemessen 30.11., macOS 27.2.1).
+    static let bannerSubroles: Set<String> = ["AXNotificationCenterBanner", "AXNotificationCenterAlert"]
+
+    /// Liest nur Rolle, Unterrolle, Lage, Größe (E25b), höchstens Tiefe 5 und 64 Elemente.
+    /// Alles, was kein Banner und kein bekannter Behälter ist, ergibt `.other` (Standard sicher).
+    static func notificationContent(_ window: AXUIElement) -> NotificationContent {
+        var budget = 64
+        // Gesamtzeit begrenzt (STRIDE D): läuft auf dem Hauptthread, 64 × 0,25 s wären ein Einfrieren.
+        let deadline = Date().addingTimeInterval(0.3)
+        var union: CGRect?
+        var widest: CGFloat = 0
+        func walk(_ e: AXUIElement, _ depth: Int) -> Bool {   // false = unbekannt → .other
+            budget -= 1
+            guard budget >= 0, depth <= 5, Date() < deadline else { return false }
+            AXUIElementSetMessagingTimeout(e, AXWindow.timeout)
+            let role = string(e, .role) ?? ""
+            let sub = string(e, .subrole) ?? ""
+            if bannerSubroles.contains(sub) {
+                guard let p = point(e, .position), let s = size(e, .size) else { return false }
+                let r = CGRect(origin: p, size: s)
+                union = union.map { $0.union(r) } ?? r
+                widest = max(widest, s.width)
+                return true                                   // in Banner nicht hineinlesen
+            }
+            let container = (role == "AXGroup" && (sub.isEmpty || sub == "AXHostingView")) || role == "AXScrollArea"
+            guard container else { return false }
+            return elements(e, .children).allSatisfy { walk($0, depth + 1) }
+        }
+        guard elements(window, .children).allSatisfy({ walk($0, 1) }) else { return .other }
+        // Breite = breitestes Banner, nicht die Vereinigung: Gleitet ein Banner noch herein, war die
+        // Vereinigung kurz ~720 pt breit und der Stapel sprang (gemessen 30.11.).
+        return union.map { .banners(CGRect(x: $0.minX, y: $0.minY, width: widest, height: $0.height)) } ?? .empty
+    }
+
+    /// Einziger Schreibvorgang auf das Banner-Fenster (E25a.2): nur die Lage. Rückgabe: angenommen?
+    @discardableResult
+    static func setNotificationWindowPosition(_ w: AXUIElement, _ p: CGPoint) -> Bool {
+        var pt = p
+        guard let v = AXValueCreate(.cgPoint, &pt) else { return false }
+        return AXUIElementSetAttributeValue(w, AXAttribute.position.rawValue as CFString, v) == .success
+    }
+}

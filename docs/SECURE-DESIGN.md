@@ -1324,6 +1324,83 @@ wird dort **nicht** angezeigt (App-Kennung `com.apple.SecurityAgent`, Anmeldefen
 **Entschieden (Michael, 22.11.):** Standard aus, Haltezeit 0,6 s, nur „⌘ allein“. Eigene Blätter für
 „⌘⇧“, „⌘⌥“ wären ein späterer Schritt mit eigenem Durchgang. Apple-Menü an erster Stelle: gemessen (E24b).
 
+### E25 – Mitteilungsbanner an einen anderen Platz (Durchgang 2026-11-30, VOR dem Code)
+
+Michael, 30.11.: „Genauso etwas möchte ich auch“ nach NotiVacation (lexfriedman.com/notivacation,
+Closed Source). Vorbild dort: PingPlace (GPL-3), **nur Ideenquelle, kein Code übernommen**.
+Seam statt Gnotchi: Seam hat die Bedienungshilfen schon, Gnotchi läuft bewusst ohne, und die
+Gnotchi-Pille sitzt oben mittig.
+
+**Gemessen 30.11. (macOS 27.2.1, Mac mini, Hauptbildschirm 3440 × 1440, Messprogramme ohne Seam):**
+- Prozess `com.apple.notificationcenterui` (Programm unter `/System/`) besitzt ein Fenster Rolle
+  `AXWindow`, Unterrolle `AXSystemDialog`, **so groß wie der Hauptbildschirm**. Ruht es, steht es bei
+  (−10000, −10000); erscheint ein Banner, setzt macOS es auf (0, 0) bzw. legt es neu an
+  (`AXWindowCreated`). Nach einem Neustart des Prozesses steht es wieder auf (0, 0).
+- Banner sind Kinder mit Unterrolle `AXNotificationCenterBanner` (344 × 58, x 3080) bzw.
+  `AXNotificationCenterAlert` (Hinweise mit Knöpfen, 344 × 90). Die **aufgeklappte
+  Mitteilungszentrale** (Klick aufs Datum) liegt im **selben** Fenster, erkennbar an
+  `AXOpaqueProviderGroup`/`AXOpaqueProviderGrid` (Widgets) und `AXButton`.
+- `AXPosition` des ganzen Fensters setzen verschiebt die Banner mit (Bildschirmfoto belegt).
+  Gesetzt im Moment von `AXWindowCreated`: Bildserie alle ~120 ms, das Banner erscheint direkt am
+  neuen Platz, **in keinem Bild oben rechts**.
+- **Nicht gemessen:** Banner auf einem anderen als dem Hauptbildschirm, Vollbild-Apps, „Nicht
+  stören“/Fokus, MacBook, Ruhezustand.
+
+**Datenfluss:**
+```
+[Nutzer] ──(1) wählt Platz in den Einstellungen──▶ [Seam: Preferences]
+[Mitteilungszentrale] ──(2) AXWindowCreated + Rolle/Unterrolle/Lage/Größe der Kinder──▶ [Seam: NotificationMover]
+[Seam] ──(3) nur AXPosition des einen Fensters setzen──▶ [Mitteilungszentrale]
+```
+Grenzen: (2)/(3) Seam ↔ Systemprozess. Kein neuer Prozess, **keine neue Freigabe**, kein Netz.
+Die Testmitteilung nutzt `UserNotifications` und fragt die Mitteilungs-Erlaubnis erst beim ersten
+Klick auf „Testmitteilung“ an (nicht beim Start).
+
+**E25a – Ausnahme von E4 und E5, eng begrenzt (bricht beide bewusst, Michaels Auftrag 30.11.):**
+1. Angefasst wird **nur** ein Fenster, das alle Bedingungen erfüllt: Prozess mit Kennung
+   `com.apple.notificationcenterui` **und** Programm unter `/System/` (STRIDE S, wie das Dock in E21e),
+   Rolle `AXWindow`, Unterrolle `AXSystemDialog`, Größe = Größe eines angeschlossenen Bildschirms.
+   Andere Fenster desselben Prozesses (Desktop-Widgets, z. B. Punkti) **nie**.
+2. Geschrieben wird **nur** `AXPosition`, nie Größe, nie Aktionen. Die Ausnahme von E5 (kein
+   selbsttätiges Handeln) gilt nur für diesen einen Schreibvorgang und nur, solange der Nutzer einen
+   anderen Platz als „oben rechts“ gewählt hat.
+3. Verschoben wird nur, wenn im Fenster **ausschließlich** Banner/Hinweise stecken. Taucht die
+   aufgeklappte Mitteilungszentrale auf (Widgets, Knöpfe, unbekannte Kinder), setzt Seam das Fenster
+   sofort auf (0, 0) zurück. Unbekannter Aufbau = nicht anfassen (Standard sicher).
+4. Ziel begrenzt: Der Bannerstapel liegt nach dem Verschieben vollständig im `visibleFrame` des
+   Bildschirms (wie E5 „Ziel begrenzt“).
+5. Beim Ausschalten (Platz „oben rechts“) und beim Beenden von Seam setzt Seam ein verschobenes Fenster
+   auf (0, 0) zurück.
+- **Warum vertretbar:** E4 schützt davor, Sicherheitsdialoge aus dem Sichtfeld zu schieben. Banner
+  bleiben nach (4) immer sichtbar, Sicherheitsdialoge sind eigene Prozesse (`SecurityAgent`) und
+  werden durch (1) nie getroffen.
+
+**E25b – Lesen (E3):** Von den Kindern liest Seam nur Rolle, Unterrolle, Lage und Größe über die
+Positivliste, **nie Titel oder Texte** (die Banner enthalten Absender und Nachrichtentext). Das
+Lesen der Kinder (`AXChildren`) passiert nur in `AXAccess` und nur am Mitteilungsprozess, wie beim
+Dock (die Lint-Regel für `.children` außerhalb `AXAccess` deckt es schon ab). Tiefe höchstens 5,
+höchstens 64 Elemente je Durchlauf, Zeitlimit 0,25 s je Aufruf (STRIDE D).
+
+**E25c – Kein Dauerlauf (E6):** Seam meldet sich mit einem AX-Beobachter auf `AXWindowCreated` an.
+Nur solange das Fenster nicht ruht, prüft ein Takt alle 0,25 s nach (wachsender Stapel, aufgeklappte
+Zentrale). Ruht das Fenster (x < −5000) oder ist es weg, endet der Takt. Startet der Prozess neu,
+meldet Seam den Beobachter neu an: macOS meldet diesen Neustart **nicht** als App-Start (gemessen
+30.11.), deshalb vergleicht Seam alle 5 s die Prozessnummer (ohne AX-Aufruf). Ein Banner in den ersten
+≤ 5 s danach bleibt oben rechts.
+- *Nachgezogen 30.11. nach Messung in der App:* Banner gleiten von rechts herein, ihre gelesene Lage
+  stimmte mitten in der Bewegung um ~380 pt nicht → waagerecht rechnet Seam aus Bildschirmbreite und
+  Bannerbreite. Zwischenzustände beim Schließen/Aufklappen (kurz unbekannte Kinder, einzelnes Banner
+  ~720 pt breit) → Rücksetzen erst beim dritten unbekannten Befund in Folge, überbreite Banner werden
+  übersprungen, Änderungen unter 8 pt nicht nachgeführt (Darüberfahren vergrößert um 3–6 pt).
+  Lesen der Kinder zusätzlich auf 0,3 s Gesamtzeit begrenzt (Hauptthread).
+
+**E25d – Protokoll (E11):** Nur Platz, Versatz und Ergebnis des Setzens, keine Inhalte.
+
+**Missbrauch/Fehlschlag:** (1) Apple ändert den Aufbau → Regel 3 greift, Seam tut nichts. (2) Seam
+stürzt ab, während das Fenster versetzt ist → beim nächsten Banner legt macOS das Fenster neu an
+bzw. setzt es auf (0, 0) (gemessen nach Neustart des Prozesses). (3) Im Ernstfall: Platz „oben
+rechts“ wählen.
+
 ## Abhängigkeiten
 
 | Abhängigkeit | Entscheidung | Warum |

@@ -13,6 +13,7 @@ final class AXAllowlistTests: XCTestCase {
             "AXWindows", "AXFocusedApplication", "AXFocusedWindow",
             "AXWindow",   // E17a: Elternfenster am Griffpunkt (19.10.)
             // E21e: nur am Dock-Prozess über AXAccess.dock… (18.11.); Lint `dock_attribute_nur_in_axaccess`.
+            // E25b: AXChildren auch an der Mitteilungszentrale, nur Rolle/Unterrolle/Lage/Größe (30.11.).
             "AXChildren", "AXSelectedChildren", "AXURL",
         ])
     }

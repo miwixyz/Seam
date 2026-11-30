@@ -176,6 +176,8 @@ final class Engine {
     @ObservationIgnored private lazy var dockPreview = DockPreview(prefs: prefs)
     /// Kürzel-Blatt beim Halten von ⌘ (E24). Ab Werk aus.
     @ObservationIgnored private lazy var commandHold = CommandHold(prefs: prefs)
+    /// Mitteilungsbanner an anderen Platz (E25), ab Werk aus („oben rechts“).
+    @ObservationIgnored private lazy var notifications = NotificationMover(prefs: prefs)
     @ObservationIgnored private var terminateToken: NSObjectProtocol?
     @ObservationIgnored private var termSource: DispatchSourceSignal?
     /// Bildschirmaufnahme erteilt? Für den Hinweis in den Einstellungen (E21a).
@@ -339,6 +341,7 @@ final class Engine {
         dockPreview.apply()
         commandHold.isBlocked = { [weak self] in self?.switcher.isOpen ?? false }
         commandHold.apply()
+        notifications.apply()
         watchTrust()
         // E17b: nach Anmeldung und nach jeder Bildschirmänderung, sobald die Bildschirme ruhig sind.
         screenToken = NotificationCenter.default.addObserver(
@@ -459,6 +462,7 @@ final class Engine {
             setSystemSwitcherOff(false)
         }
         KeyHelper.stop()
+        if running { notifications.restoreOnQuit() }
     }
 
     /// Läuft außer dieser noch eine Seam mit derselben Kennung (z. B. Testbau neben der installierten)?
@@ -493,6 +497,8 @@ final class Engine {
         dockPreview.apply()
     }
 
+    /// Auswahl Mitteilungsplatz (E25). Vor dem Start der Dienste tut es nichts.
+    func applyNotificationPlacement() { if running { notifications.apply() } }
     /// Schalter Kürzel-Blatt (E24): Monitor an- oder abmelden. Vor dem Start der Dienste tut es nichts.
     func applyCommandSheet() {
         guard running else { return }

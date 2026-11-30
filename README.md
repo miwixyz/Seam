@@ -71,6 +71,9 @@ Voraussetzungen: macOS 27, Mac mit Apple-Chip. Kostenlos, Open Source (MIT).
   nach Menüs geordnet, nur zum Ansehen. Liest die Menüleiste (nur Punkte mit Kürzel, nur im Speicher)
   und von der Tastatur nur „⌘ allein gehalten“ (`flagsChanged`, eine einzige Datei, per Lint-Regel
   erzwungen, E24). Braucht keine Eingabeüberwachung.
+- **Mitteilungen** (ab Werk aus = oben rechts wie macOS): neun Plätze für die Mitteilungsbanner,
+  Testmitteilung. Verschiebt nur das Banner-Fenster der Mitteilungszentrale, nur dessen Lage, und nur
+  solange reine Banner darin stehen; die aufgeklappte Zentrale bleibt rechts (E25).
 - **Stream Deck** (ab Werk aus): Plugin mit Regler „Naht“ (Stufen, Stufenanzeige, Drücken teilt) und
   „Platz“ (feste Flächen als Taste oder als Regler mit Ring), vier fertige Profile für Stream Deck +
   und Neo. Dazu „Layout“ (speichern/aufräumen, Taste halten), „Hintergrund“ (Bild ←/→ aus einem gewählten Ordner, nur lokal)
@@ -120,6 +123,8 @@ nur Seam antwortet; Freigabe einmal unter Anmeldeobjekte (E23).
 **Bildschirmaufnahme** nur, wenn du Fensterumschalter oder Dock-Vorschau einschaltest: Dann erfasst
 Seam Bilder und Titel der Fenster nur auf ⌘Tab bzw. beim Zeigen aufs Dock, nur im Arbeitsspeicher,
 nie im Protokoll (E21). Sonst liest es von fremden Fenstern Lage, Größe und Art, nie Titel oder Inhalte.
+Mit gewähltem Mitteilungsplatz (E25) liest Seam an der Mitteilungszentrale nur Art, Lage und Größe
+der Banner, nie Absender oder Text, und setzt nur die Lage ihres Fensters.
 Das Kürzel-Blatt (E24, wenn eingeschaltet) liest die Menüleiste der vordersten App: Titel nur von
 Menüpunkten mit Kürzel, nur im Arbeitsspeicher, nur solange das Blatt sichtbar ist.
 Mit eingeschaltetem Stream Deck (E20) nimmt Seam über einen lokalen, signaturgeprüften Socket nur feste

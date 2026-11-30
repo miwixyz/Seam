@@ -4,6 +4,14 @@ Alle nennenswerten Änderungen an Seam.
 
 ## Unveröffentlicht
 
+### Neu
+
+- **Mitteilungen an einen anderen Platz.** Einstellungen → Karte „Mitteilungen“: Ein Klick auf einen
+  der neun Punkte setzt die Banner von macOS in eine Ecke, an eine Kante oder in die Bildschirmmitte.
+  Ab Werk bleibt alles oben rechts, wie macOS es macht. „Testmitteilung zeigen“ zeigt den Platz
+  (macOS fragt dabei einmal, ob Seam Mitteilungen senden darf). Die aufgeklappte
+  Mitteilungszentrale bleibt immer rechts. Idee nach NotiVacation, eigener Code.
+
 ### Geändert
 
 - **Neues Menüleistensymbol** mit eigener Form, damit Seam neben den anderen Apps der Familie gut zu

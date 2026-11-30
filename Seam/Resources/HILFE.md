@@ -246,6 +246,18 @@ Kürzel mit ⌘ und einer Ziffer (⌘1 bis ⌘9) zeigt das Blatt nicht, weil dah
 mit Dokumentnamen stehen. In Seam selbst, im Anmeldefenster und im Sicherheitsdialog erscheint
 es nie. Apps, die ihre Kürzel nicht in der Menüleiste führen, zeigen weniger oder nichts.
 
+## Mitteilungen
+
+Einstellungen → Karte „Mitteilungen“. Klick auf einen der neun Punkte im kleinen Bildschirm: Ab
+dann erscheinen die Mitteilungsbanner von macOS dort statt oben rechts, auch mehrere übereinander.
+Der Punkt oben rechts heißt „wie macOS“ und ist ab Werk gewählt: Dann fasst Seam nichts an.
+„Testmitteilung zeigen“ schickt eine Probe; beim ersten Mal fragt macOS, ob Seam Mitteilungen
+senden darf.
+
+Klickst du auf Datum und Uhrzeit, klappt die Mitteilungszentrale wie gewohnt rechts auf; Seam
+verschiebt nur die Banner. Startet die Mitteilungszentrale von macOS neu, kann das erste Banner
+danach für ein paar Sekunden noch oben rechts erscheinen. Banner erscheinen auf dem Hauptbildschirm.
+
 ## Stream Deck
 
 Einstellungen → „Allgemein“ → „Stream Deck …“ → „Stream Deck erlauben“ (ab Werk aus), dann „Plugin installieren …“. Stream Deck fragt
@@ -357,6 +369,8 @@ Es beobachtet keine Tastatureingaben: Die Kürzel sind beim System angemeldet, S
 dass eines gedrückt wurde. Einzige Ausnahme ist die Supertaste, und die läuft im getrennten Helfer
 SeamKeys: Er sieht die Tasten, um bei gehaltener Feststelltaste Sondertasten hinzuzufügen, speichert
 und protokolliert aber keine und hat keinen Zugriff auf Fenster, Bildschirm oder Netz. Die Maus beobachtet es nur, um Ziehen und Loslassen zu erkennen.
+Bei den Mitteilungen liest Seam von den Bannern nur Lage und Größe, nie Absender oder Text, und
+verschiebt nur ihre Fläche.
 Einzige Ausnahme beim Steuern: Beim Aufräumen der Layouts bewegt Seam selbst die Maus und drückt
 ⌃← / ⌃→ — nur dafür, nur diese Tasten, mit Abbruch, sobald du eingreifst.
 Links, die Seam als Standardbrowser bekommt, reicht es nur an einen Browser weiter; Adressen
