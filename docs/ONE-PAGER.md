@@ -18,6 +18,12 @@ Die Besonderheit ist die Naht. Mit ⌃⌥S teilst du den Bildschirm zwischen dem
 
 ---
 
+## Neu in 1.6
+
+**Mitteilungen an deinem Platz.** macOS zeigt Mitteilungen immer oben rechts, gern genau über Browser-Tabs und Knöpfen. In den Einstellungen klickst du einen von neun Plätzen an: eine Ecke, eine Kante oder die Bildschirmmitte. Kommen mehrere Mitteilungen auf einmal, stapelt Seam sie dort. Die aufgeklappte Mitteilungszentrale bleibt rechts. Mit „Testmitteilung zeigen“ siehst du gleich, wie es aussieht. Ab Werk aus. Seam liest dafür nur Lage und Größe der Banner, nie Absender oder Text.
+
+---
+
 ## Neu in 1.5
 
 **Neues Aussehen.** Das Seam-Fenster in der Menüleiste und alle Einstellungsfenster liegen jetzt auf einem ruhigen Farbverlauf, und ein buntes Schreibtischbild färbt sie nicht mehr ein. „Quer“ und „Hochkant“ wechselst du mit einer leuchtenden Pille, der aktuelle Space leuchtet genauso, und die runden Knöpfe unten sitzen zusammen in einer schwebenden Glasleiste. Neu ist auch ein kurzer Ton beim Einrasten (ab Werk aus), dazu tragen App und Menüleiste das Maskottchen der App-Familie.
@@ -164,6 +170,7 @@ Es ziehen nur sichtbare Nachbarn mit. Stößt ein Fenster an seine Mindestgröß
 | Zwischen Fenstern wechseln | ⌘Tab zeigt alle Fenster mit Bild, ⌘< die der vorderen App (ab Werk aus) |
 | Fenster einer App im Dock sehen | Dock-Vorschau: Zeiger aufs Symbol, Fenster als Bilder, Klick holt es nach vorn (ab Werk aus) |
 | Kürzel nachsehen | Kürzel-Blatt: ⌘ halten zeigt die Kürzel der vordersten App, nur zum Ansehen (ab Werk aus) |
+| Mitteilungen woanders anzeigen | Neun Plätze für die Banner von macOS, mit Testmitteilung (ab Werk aus) |
 | Mit Stream Deck steuern | Plugin: Regler „Naht“ und „Platz“, vier Profile für Stream Deck + und Neo (ab Werk aus) |
 | Mehr freie Kürzel | Supertaste: Feststelltaste gehalten = ⇧⌃⌥⌘ (ab Werk aus) |
 | Ohne Kürzel anordnen | Ein Klick auf das Seam-Symbol zeigt alle Anordnungen als Kacheln, ein Klick auf eine Kachel wirkt auf das vordere Fenster. Fährst du darüber, siehst du Name und Kürzel (nach deiner Tastaturbelegung). Quer und Hochkant passen sich dem Bildschirm an |
@@ -180,7 +187,7 @@ Seam läuft nur auf Macs mit Apple Silicon und macOS 27.
 
 ## Deine Daten bleiben auf deinem Mac
 
-- Seam braucht die Freigabe „Gerätesteuerung und Datenzugriff“ von macOS. Von anderen Fenstern liest es nur Lage, Größe und Rolle, keine Fenstertitel und keine Inhalte. Dazu kommt, nur wenn du das Kürzel-Blatt einschaltest, die Menüleiste der vordersten App: nur Menüpunkte mit Kürzel samt Titel, nur im Arbeitsspeicher und nur, solange das Blatt zu sehen ist. Fürs Abdunkeln schaut es nur nach, welches Fenster vorn liegt, für die Space-Namen nur, welcher Space aktiv ist. Hast du Apps vom Abdunkeln ausgenommen, vergleicht Seam die App-Kennung der Fenster mit dieser Liste. Titel und Bilder der Fenster sieht Seam nur, wenn du Umschalter oder Dock-Vorschau einschaltest. Dann braucht es die Freigabe „Bildschirmaufnahme“ und macht die Bilder nur im Moment von ⌘Tab oder dem Zeigen aufs Dock, nur im Arbeitsspeicher.
+- Seam braucht die Freigabe „Gerätesteuerung und Datenzugriff“ von macOS. Von anderen Fenstern liest es nur Lage, Größe und Rolle, keine Fenstertitel und keine Inhalte. Dazu kommt, nur wenn du das Kürzel-Blatt einschaltest, die Menüleiste der vordersten App: nur Menüpunkte mit Kürzel samt Titel, nur im Arbeitsspeicher und nur, solange das Blatt zu sehen ist. Fürs Abdunkeln schaut es nur nach, welches Fenster vorn liegt, für die Space-Namen nur, welcher Space aktiv ist. Hast du einen eigenen Platz für Mitteilungen gewählt, liest Seam von den Bannern nur Lage und Größe, nie Absender oder Text. Hast du Apps vom Abdunkeln ausgenommen, vergleicht Seam die App-Kennung der Fenster mit dieser Liste. Titel und Bilder der Fenster sieht Seam nur, wenn du Umschalter oder Dock-Vorschau einschaltest. Dann braucht es die Freigabe „Bildschirmaufnahme“ und macht die Bilder nur im Moment von ⌘Tab oder dem Zeigen aufs Dock, nur im Arbeitsspeicher.
 - Tastatureingaben liest Seam nicht mit. Die Supertaste läuft im getrennten Helfer SeamKeys, der die Tasten sieht, aber nichts speichert und nichts anderes kann. Es bekommt von macOS nur seine eigenen Kürzel gemeldet, die Maus beobachtet es nur passiv. Fürs Kürzel-Blatt sieht Seam nur, ob ⌘ allein gehalten wird, keine Buchstaben. Mit eingeschaltetem Stream Deck nimmt es nur feste Befehle des eigenen, signaturgeprüften Plugins an. Einzige Ausnahme: Beim Aufräumen der Layouts bewegt Seam selbst die Maus und drückt ⌃← / ⌃→, nur dafür und mit Abbruch, sobald du eingreifst.
 - Gespeichert werden nur deine Einstellungen und, wenn du eins speicherst, dein Layout: welche App auf welchem Schreibtisch liegt und wie groß ihre Fenster sind, ohne Fenstertitel und ohne Zeiten. Welche Fenster ein Paar bilden, weiß Seam nur bis zum Beenden. Deine Space-Namen bleiben in Seams Einstellungen auf deinem Mac. Es gibt kein Konto, keine Analyse und keine Kennungen.
 - Ist Seam dein Standardbrowser, gibt es jeden Link an einen Browser weiter, mehr nicht. Es lädt keine Seite, schreibt keine Adresse ins Protokoll und führt keinen Verlauf. Gespeichert sind nur deine Regeln, auf deinem Mac.
