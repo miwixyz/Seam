@@ -12,6 +12,8 @@ final class NotificationMover {
     nonisolated static let restingX: CGFloat = -5000
     /// Banner sind 344 pt breit (beim Darüberfahren 350). Breiter = Zwischenzustand, nicht nachführen.
     nonisolated static let maxBannerWidth: CGFloat = 420
+    /// Normale Bannerbreite (gemessen 30.11.), Ersatz für eine unglaubwürdige Breite.
+    nonisolated static let bannerWidth: CGFloat = 344
 
     private let prefs: Preferences
     private var observer: AXObserver?
@@ -241,8 +243,12 @@ final class NotificationMover {
         case .empty:
             break
         case .banners(let union) where union.width > Self.maxBannerWidth:
-            // Zwischenzustand: einzelnes Banner kurz ~720 pt breit gemeldet (gemessen 30.11.)
-            skip("Banner \(Int(union.width)) pt breit (Zwischenzustand?)")
+            // Gleitet ein Banner herein, meldet macOS ~720 pt Breite: kurz bei einem Banner (30.11.),
+            // bei zwei Hinweisen übereinander aber dauerhaft (01.12., 35 s lang). Breite dann nicht
+            // glauben, Höhe schon: sonst bleibt der wachsende Stapel stehen und ragt unten aus dem Bild.
+            Self.log.debug("Banner \(Int(union.width)) pt breit gemeldet, gerechnet mit \(Int(Self.bannerWidth))")
+            let fixed = CGRect(x: union.minX, y: union.minY, width: Self.bannerWidth, height: union.height)
+            place(w, union: fixed, pos: pos, home: home, screen: screen)
         case .banners(let union):
             place(w, union: union, pos: pos, home: home, screen: screen)
         }

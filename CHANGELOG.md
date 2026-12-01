@@ -2,6 +2,15 @@
 
 Alle nennenswerten Änderungen an Seam.
 
+## [1.6.3] — 2026-12-01
+
+### Behoben
+
+- **Mehrere Hinweise werden unten nicht mehr abgeschnitten (zweiter Anlauf).** Stehen zwei
+  bleibende Hinweise übereinander (etwa Erinnerungen oder Rückfragen einer App), meldet macOS eine
+  falsche Breite. Seam hielt das für einen Übergang und rückte den Stapel nicht nach. Jetzt rechnet
+  Seam dann mit der normalen Bannerbreite und schiebt den Stapel trotzdem ganz ins Bild.
+
 ## [1.6.2] — 2026-12-01
 
 ### Behoben
