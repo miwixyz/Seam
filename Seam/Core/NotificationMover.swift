@@ -99,10 +99,12 @@ final class NotificationMover {
             return false
         }
         let me = Unmanaged.passUnretained(self).toOpaque()
-        let callback: AXObserverCallback = { _, _, _, refcon in
+        let callback: AXObserverCallback = { _, _, note, refcon in
             guard let refcon else { return }
+            let isNewWindow = (note as String) == kAXWindowCreatedNotification
             MainActor.assumeIsolated {
-                Unmanaged<NotificationMover>.fromOpaque(refcon).takeUnretainedValue().windowCreated()
+                let mover = Unmanaged<NotificationMover>.fromOpaque(refcon).takeUnretainedValue()
+                if isNewWindow { mover.windowCreated() } else { mover.stackChanged() }
             }
         }
         var obs: AXObserver?
@@ -112,6 +114,15 @@ final class NotificationMover {
         guard status == .success else {
             Self.log.error("Anmeldung an der Mitteilungszentrale fehlgeschlagen: \(status.rawValue, privacy: .public)")
             return false
+        }
+        // Weitere Banner kommen ins schon offene Fenster: macOS meldet dann kein `AXWindowCreated`, nur
+        // `AXLayoutChanged`, beim Verschwinden `AXUIElementDestroyed` (gemessen 01.12.). Ohne diese
+        // Signale blieb der Stapel auf der Lage für ein Banner, weitere ragten unten aus dem Bild.
+        for extra in [kAXLayoutChangedNotification, kAXUIElementDestroyedNotification] {
+            let s = AXObserverAddNotification(obs, app, extra as CFString, me)
+            if s != .success {
+                Self.log.error("Signal \(extra, privacy: .public) nicht verfügbar: \(s.rawValue, privacy: .public)")
+            }
         }
         CFRunLoopAddSource(CFRunLoopGetMain(), AXObserverGetRunLoopSource(obs), .commonModes)
         observer = obs
@@ -138,12 +149,29 @@ final class NotificationMover {
         beginTicking()
     }
 
+    /// Stapel im offenen Fenster geändert (Banner dazu oder weg). Läuft der Takt schon, führt er ohnehin
+    /// nach; sonst neu anstoßen. Kein Neustart je Signal: Beim Darüberfahren kommen viele davon.
+    private func stackChanged() {
+        guard !ticking, !prefs.notificationPlacement.isSystemDefault else { return }
+        lastSkip = nil
+        beginTicking()
+    }
+
+    /// Takt läuft (Prüfschritte bis Ruhe).
+    private var ticking = false
+    /// Laufnummer des Takts: Ein abgebrochener alter Takt darf `ticking` nicht zurücksetzen.
+    private var tickGeneration = 0
+
     /// Erst 12 × alle 30 ms (das Banner baut sich auf, soll nicht rechts aufblitzen),
     /// dann alle 250 ms, bis das Fenster ruht (E25c).
     private func beginTicking() {
         tickTask?.cancel()
+        tickGeneration += 1
+        let generation = tickGeneration
+        ticking = true
         tickTask = Task { @MainActor [weak self] in
             var n = 0
+            defer { if let self, self.tickGeneration == generation { self.ticking = false } }
             while !Task.isCancelled {
                 guard let self, await self.tick(), !Task.isCancelled else { return }
                 n += 1

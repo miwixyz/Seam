@@ -2,6 +2,15 @@
 
 Alle nennenswerten Änderungen an Seam.
 
+## [1.6.2] — 2026-12-01
+
+### Behoben
+
+- **Mehrere Mitteilungen werden unten nicht mehr abgeschnitten.** Kam ein zweites Banner dazu,
+  solange das erste noch zu sehen war, blieb der Stapel auf der Höhe für ein Banner stehen und das
+  neue ragte unten aus dem Bild. Seam rückt den Stapel jetzt nach, sobald ein Banner dazukommt oder
+  verschwindet.
+
 ## [1.6.1] — 2026-12-01
 
 ### Behoben

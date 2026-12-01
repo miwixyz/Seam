@@ -1381,8 +1381,10 @@ Lesen der Kinder (`AXChildren`) passiert nur in `AXAccess` und nur am Mitteilung
 Dock (die Lint-Regel für `.children` außerhalb `AXAccess` deckt es schon ab). Tiefe höchstens 5,
 höchstens 64 Elemente je Durchlauf, Zeitlimit 0,25 s je Aufruf (STRIDE D).
 
-**E25c – Kein Dauerlauf (E6):** Seam meldet sich mit einem AX-Beobachter auf `AXWindowCreated` an.
-Nur solange das Fenster nicht ruht, prüft ein Takt alle 0,25 s nach (wachsender Stapel, aufgeklappte
+**E25c – Kein Dauerlauf (E6):** Seam meldet sich mit einem AX-Beobachter auf `AXWindowCreated` an,
+dazu auf `AXLayoutChanged` und `AXUIElementDestroyed`: Weitere Banner kommen ins schon offene Fenster,
+macOS meldet dann nur diese beiden (gemessen 01.12.). Sie stoßen den Takt nur an, wenn er nicht schon
+läuft, und lesen selbst nichts. Nur solange das Fenster nicht ruht, prüft ein Takt alle 0,25 s nach (wachsender Stapel, aufgeklappte
 Zentrale). Ruht das Fenster (x < −5000) oder ist es weg, endet der Takt. Startet der Prozess neu,
 meldet Seam den Beobachter neu an: macOS meldet diesen Neustart **nicht** als App-Start (gemessen
 30.11.), deshalb vergleicht Seam alle 5 s die Prozessnummer (ohne AX-Aufruf). Ein Banner in den ersten
