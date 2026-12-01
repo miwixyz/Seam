@@ -6,6 +6,16 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
     <channel>
         <title>Seam</title>
         <item>
+            <title>1.6.2</title>
+            <pubDate>Tue, 01 Dec 2026 11:53:34 +0100</pubDate>
+            <link>https://github.com/miwixyz/Seam</link>
+            <sparkle:version>142</sparkle:version>
+            <sparkle:shortVersionString>1.6.2</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>27.0</sparkle:minimumSystemVersion>
+            <description><![CDATA[<meta charset="utf-8"><h3>Behoben</h3><ul><li><b>Mehrere Mitteilungen werden unten nicht mehr abgeschnitten.</b> Kam ein zweites Banner dazu, solange das erste noch zu sehen war, blieb der Stapel auf der Höhe für ein Banner stehen und das neue ragte unten aus dem Bild. Seam rückt den Stapel jetzt nach, sobald ein Banner dazukommt oder verschwindet.</li></ul>]]></description>
+            <enclosure url="https://github.com/miwixyz/Seam/releases/download/v1.6.2/Seam-1.6.2.zip" length="6254048" type="application/octet-stream" sparkle:edSignature="knPSBkkfevWD4aGPcqroY+A+TA01ntK/2SuNI4b5C8LzxRqTVVgiuaPpWdrxtyU+fJrgvqpS1B1ge2lnP06oAw=="/>
+        </item>
+        <item>
             <title>1.6.1</title>
             <pubDate>Tue, 01 Dec 2026 09:45:44 +0100</pubDate>
             <link>https://github.com/miwixyz/Seam</link>
@@ -25,19 +35,9 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
             <description><![CDATA[<meta charset="utf-8"><h3>Neu</h3><ul><li><b>Mitteilungen an einen anderen Platz.</b> Einstellungen → Karte „Mitteilungen“: Ein Klick auf einen der neun Punkte setzt die Banner von macOS in eine Ecke, an eine Kante oder in die Bildschirmmitte. Ab Werk bleibt alles oben rechts, wie macOS es macht. „Testmitteilung zeigen“ zeigt den Platz (macOS fragt dabei einmal, ob Seam Mitteilungen senden darf). Die aufgeklappte Mitteilungszentrale bleibt immer rechts. Idee nach NotiVacation, eigener Code.</li></ul><h3>Geändert</h3><ul><li><b>Neues Menüleistensymbol</b> mit eigener Form, damit Seam neben den anderen Apps der Familie gut zu unterscheiden ist. Die drei Zustände (normal, durchgestrichen, gefüllt) bleiben.</li><li><b>Popover-Kopf</b> zeigt jetzt dasselbe Symbol wie die Menüleiste statt eines Systemsymbols.</li></ul>]]></description>
             <enclosure url="https://github.com/miwixyz/Seam/releases/download/v1.6.0/Seam-1.6.0.zip" length="6249691" type="application/octet-stream" sparkle:edSignature="zWDCQw/8FDOezx6rSQndX0371NfQtUAorVz/d73rXYvimcqPm6q19oXI7BNi4U+FeFhmRJvjGnTmAr5uKdsjCA=="/>
         </item>
-        <item>
-            <title>1.5.3</title>
-            <pubDate>Sat, 28 Nov 2026 11:15:15 +0100</pubDate>
-            <link>https://github.com/miwixyz/Seam</link>
-            <sparkle:version>133</sparkle:version>
-            <sparkle:shortVersionString>1.5.3</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>27.0</sparkle:minimumSystemVersion>
-            <description><![CDATA[<meta charset="utf-8"><h3>Geändert</h3><ul><li><b>Einstellungen nach Themen geordnet.</b> Links alles zu Fenstern (Fenster, Layouts, Abdunkeln, Spaces), in der Mitte die Tastatur (Tastenkürzel, Supertaste, Kürzel-Blatt) und „Allgemein“, rechts Umschalter, Dock-Vorschau, Vorschaubilder und Links. Vorher lagen Tastenkürzel und Supertaste in verschiedenen Spalten, und die rechte Spalte war am MacBook höher als der Bildschirm. Das Fenster passt dort jetzt ohne Scrollen.</li><li><b>Stream Deck im eigenen Fenster:</b> Einstellungen → „Allgemein“ → „Stream Deck …“. Die Einstellungen sind dieselben wie bisher.</li></ul><h3>Behoben</h3><ul><li><b>⌘Tab beim Start einer zweiten Seam.</b> Startete eine zweite Seam (etwa eine Testkopie), gab sie ⌘Tab kurz an macOS zurück, obwohl die erste Seam den Umschalter noch nutzte. Jetzt nur noch, wenn keine andere Seam läuft.</li></ul>]]></description>
-            <enclosure url="https://github.com/miwixyz/Seam/releases/download/v1.5.3/Seam-1.5.3.zip" length="6216922" type="application/octet-stream" sparkle:edSignature="0vZR+KWuZr6ToqXjJ6M2odTdqEk1h+K8HR2p3tIv/uCZzYn6fyY4Jw4EOZUQC4y10Y0rwWHVoaK9zdhafhxWCA=="/>
-        </item>
     </channel>
 </rss>
 <!-- sparkle-signatures:
-edSignature: DcLat5DLSIhBGpT1qaEG/eJ4bpoXMddrjvh0Cc7ci1/qSgzo2hs8iSKuGzqJEqQzfIeznQpoAZP4ADGbLXESCA==
-length: 4895
+edSignature: 3MGO70th51q/jn0z3R2c5M6RQlcCQrjRP/xhGXRQSVpRYPJ7/5kRjAeHAmE10sYsmbGm6/W/fDDYUq0dVR3MDA==
+length: 4354
 -->
