@@ -6,6 +6,16 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
     <channel>
         <title>Seam</title>
         <item>
+            <title>1.6.1</title>
+            <pubDate>Tue, 01 Dec 2026 09:45:44 +0100</pubDate>
+            <link>https://github.com/miwixyz/Seam</link>
+            <sparkle:version>140</sparkle:version>
+            <sparkle:shortVersionString>1.6.1</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>27.0</sparkle:minimumSystemVersion>
+            <description><![CDATA[<meta charset="utf-8"><h3>Behoben</h3><ul><li><b>Mitteilungen landen gleich am gewählten Platz.</b> Banner von Mail, Outlook, WhatsApp und anderen Apps blieben oben rechts stehen und sprangen erst an den gewählten Platz, wenn man eines wegklickte. Seam gab beim Prüfen der Banner zu früh auf, weil macOS beim Aufbau eines Banners langsam antwortet. Jetzt wartet Seam bis zu einer Sekunde und blockiert dabei nichts. Ein neues Banner kann noch kurz oben rechts aufblitzen, bevor es springt.</li><li>Warum Seam ein Banner nicht verschiebt, steht jetzt im Systemprotokoll (nur Fenstermaße, nie Inhalte).</li></ul>]]></description>
+            <enclosure url="https://github.com/miwixyz/Seam/releases/download/v1.6.1/Seam-1.6.1.zip" length="6252799" type="application/octet-stream" sparkle:edSignature="uXk6jzVWjTpruJQ/XPSDDlqPnEN+cQWXabIP1yQr5XXzHUcsDKolLMPy8+wn/Yrm3mI2TdsP4fJ5ER92JzEEBQ=="/>
+        </item>
+        <item>
             <title>1.6.0</title>
             <pubDate>Mon, 30 Nov 2026 12:21:47 +0100</pubDate>
             <link>https://github.com/miwixyz/Seam</link>
@@ -25,19 +35,9 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
             <description><![CDATA[<meta charset="utf-8"><h3>Geändert</h3><ul><li><b>Einstellungen nach Themen geordnet.</b> Links alles zu Fenstern (Fenster, Layouts, Abdunkeln, Spaces), in der Mitte die Tastatur (Tastenkürzel, Supertaste, Kürzel-Blatt) und „Allgemein“, rechts Umschalter, Dock-Vorschau, Vorschaubilder und Links. Vorher lagen Tastenkürzel und Supertaste in verschiedenen Spalten, und die rechte Spalte war am MacBook höher als der Bildschirm. Das Fenster passt dort jetzt ohne Scrollen.</li><li><b>Stream Deck im eigenen Fenster:</b> Einstellungen → „Allgemein“ → „Stream Deck …“. Die Einstellungen sind dieselben wie bisher.</li></ul><h3>Behoben</h3><ul><li><b>⌘Tab beim Start einer zweiten Seam.</b> Startete eine zweite Seam (etwa eine Testkopie), gab sie ⌘Tab kurz an macOS zurück, obwohl die erste Seam den Umschalter noch nutzte. Jetzt nur noch, wenn keine andere Seam läuft.</li></ul>]]></description>
             <enclosure url="https://github.com/miwixyz/Seam/releases/download/v1.5.3/Seam-1.5.3.zip" length="6216922" type="application/octet-stream" sparkle:edSignature="0vZR+KWuZr6ToqXjJ6M2odTdqEk1h+K8HR2p3tIv/uCZzYn6fyY4Jw4EOZUQC4y10Y0rwWHVoaK9zdhafhxWCA=="/>
         </item>
-        <item>
-            <title>1.5.2</title>
-            <pubDate>Sat, 28 Nov 2026 11:05:01 +0100</pubDate>
-            <link>https://github.com/miwixyz/Seam</link>
-            <sparkle:version>129</sparkle:version>
-            <sparkle:shortVersionString>1.5.2</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>27.0</sparkle:minimumSystemVersion>
-            <description><![CDATA[<meta charset="utf-8"><h3>Behoben</h3><ul><li><b>Einstellungsfenster passt auf kleine Bildschirme.</b> Auf dem MacBook waren die drei Spalten höher als der Bildschirm, die Karte „Stream Deck“ lag unter dem Dock. Das Fenster ist jetzt höchstens so hoch wie der sichtbare Bildschirm, der Rest lässt sich scrollen. Auf großen Bildschirmen bleibt alles wie bisher.</li><li><b>Supertaste bleibt beim Beenden einer zweiten Seam an.</b> Wurde eine zweite Seam beendet (etwa eine Testkopie), stoppte sie auch den Supertasten-Helfer der laufenden Seam. Jede Seam stoppt jetzt nur noch ihren eigenen Helfer.</li></ul>]]></description>
-            <enclosure url="https://github.com/miwixyz/Seam/releases/download/v1.5.2/Seam-1.5.2.zip" length="6211737" type="application/octet-stream" sparkle:edSignature="xPGsI8acuQ81Gl8EXXjoCVAIIL+b0RNrRjhAH5cRPgdqYouuK8HYEY5MYpSBQAHp3bw3EoI+R7eE9Y6vfGoHCg=="/>
-        </item>
     </channel>
 </rss>
 <!-- sparkle-signatures:
-edSignature: 1SCYh6+5F+4WeINiR0UmbRhoU/jDGFmFaHL/SKO5v60bYw16NxRbnjVppWpfWpE0dTn/7Wj9a1hdyBkQZ6dTBQ==
+edSignature: DcLat5DLSIhBGpT1qaEG/eJ4bpoXMddrjvh0Cc7ci1/qSgzo2hs8iSKuGzqJEqQzfIeznQpoAZP4ADGbLXESCA==
 length: 4895
 -->
