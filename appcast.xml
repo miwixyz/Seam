@@ -6,6 +6,16 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
     <channel>
         <title>Seam</title>
         <item>
+            <title>1.6.3</title>
+            <pubDate>Tue, 01 Dec 2026 12:17:51 +0100</pubDate>
+            <link>https://github.com/miwixyz/Seam</link>
+            <sparkle:version>144</sparkle:version>
+            <sparkle:shortVersionString>1.6.3</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>27.0</sparkle:minimumSystemVersion>
+            <description><![CDATA[<meta charset="utf-8"><h3>Behoben</h3><ul><li><b>Mehrere Hinweise werden unten nicht mehr abgeschnitten (zweiter Anlauf).</b> Stehen zwei bleibende Hinweise übereinander (etwa Erinnerungen oder Rückfragen einer App), meldet macOS eine falsche Breite. Seam hielt das für einen Übergang und rückte den Stapel nicht nach. Jetzt rechnet Seam dann mit der normalen Bannerbreite und schiebt den Stapel trotzdem ganz ins Bild.</li></ul>]]></description>
+            <enclosure url="https://github.com/miwixyz/Seam/releases/download/v1.6.3/Seam-1.6.3.zip" length="6254537" type="application/octet-stream" sparkle:edSignature="TNoVDXoGkR1fNrxDdO1vhl9lB3OiVOnIaIVs679r0521noIlXdHQb6ZoyBuWOlNM+C+C5G0fUaq2r2T6tjsOAA=="/>
+        </item>
+        <item>
             <title>1.6.2</title>
             <pubDate>Tue, 01 Dec 2026 11:53:34 +0100</pubDate>
             <link>https://github.com/miwixyz/Seam</link>
@@ -25,19 +35,9 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
             <description><![CDATA[<meta charset="utf-8"><h3>Behoben</h3><ul><li><b>Mitteilungen landen gleich am gewählten Platz.</b> Banner von Mail, Outlook, WhatsApp und anderen Apps blieben oben rechts stehen und sprangen erst an den gewählten Platz, wenn man eines wegklickte. Seam gab beim Prüfen der Banner zu früh auf, weil macOS beim Aufbau eines Banners langsam antwortet. Jetzt wartet Seam bis zu einer Sekunde und blockiert dabei nichts. Ein neues Banner kann noch kurz oben rechts aufblitzen, bevor es springt.</li><li>Warum Seam ein Banner nicht verschiebt, steht jetzt im Systemprotokoll (nur Fenstermaße, nie Inhalte).</li></ul>]]></description>
             <enclosure url="https://github.com/miwixyz/Seam/releases/download/v1.6.1/Seam-1.6.1.zip" length="6252799" type="application/octet-stream" sparkle:edSignature="uXk6jzVWjTpruJQ/XPSDDlqPnEN+cQWXabIP1yQr5XXzHUcsDKolLMPy8+wn/Yrm3mI2TdsP4fJ5ER92JzEEBQ=="/>
         </item>
-        <item>
-            <title>1.6.0</title>
-            <pubDate>Mon, 30 Nov 2026 12:21:47 +0100</pubDate>
-            <link>https://github.com/miwixyz/Seam</link>
-            <sparkle:version>138</sparkle:version>
-            <sparkle:shortVersionString>1.6.0</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>27.0</sparkle:minimumSystemVersion>
-            <description><![CDATA[<meta charset="utf-8"><h3>Neu</h3><ul><li><b>Mitteilungen an einen anderen Platz.</b> Einstellungen → Karte „Mitteilungen“: Ein Klick auf einen der neun Punkte setzt die Banner von macOS in eine Ecke, an eine Kante oder in die Bildschirmmitte. Ab Werk bleibt alles oben rechts, wie macOS es macht. „Testmitteilung zeigen“ zeigt den Platz (macOS fragt dabei einmal, ob Seam Mitteilungen senden darf). Die aufgeklappte Mitteilungszentrale bleibt immer rechts. Idee nach NotiVacation, eigener Code.</li></ul><h3>Geändert</h3><ul><li><b>Neues Menüleistensymbol</b> mit eigener Form, damit Seam neben den anderen Apps der Familie gut zu unterscheiden ist. Die drei Zustände (normal, durchgestrichen, gefüllt) bleiben.</li><li><b>Popover-Kopf</b> zeigt jetzt dasselbe Symbol wie die Menüleiste statt eines Systemsymbols.</li></ul>]]></description>
-            <enclosure url="https://github.com/miwixyz/Seam/releases/download/v1.6.0/Seam-1.6.0.zip" length="6249691" type="application/octet-stream" sparkle:edSignature="zWDCQw/8FDOezx6rSQndX0371NfQtUAorVz/d73rXYvimcqPm6q19oXI7BNi4U+FeFhmRJvjGnTmAr5uKdsjCA=="/>
-        </item>
     </channel>
 </rss>
 <!-- sparkle-signatures:
-edSignature: 3MGO70th51q/jn0z3R2c5M6RQlcCQrjRP/xhGXRQSVpRYPJ7/5kRjAeHAmE10sYsmbGm6/W/fDDYUq0dVR3MDA==
-length: 4354
+edSignature: GpaWp8yjeITb7YS3t2kUS03+SO0Loyr0ye6Y2vtcLg86uU1hxHUbZGKfDGSqr31oYPBVlPtegvRE4MGMqf0AAA==
+length: 3949
 -->
