@@ -2,6 +2,17 @@
 
 Alle nennenswerten Änderungen an Seam.
 
+## [1.6.1] — 2026-12-01
+
+### Behoben
+
+- **Mitteilungen landen gleich am gewählten Platz.** Banner von Mail, Outlook, WhatsApp und anderen
+  Apps blieben oben rechts stehen und sprangen erst an den gewählten Platz, wenn man eines wegklickte.
+  Seam gab beim Prüfen der Banner zu früh auf, weil macOS beim Aufbau eines Banners langsam antwortet.
+  Jetzt wartet Seam bis zu einer Sekunde und blockiert dabei nichts. Ein neues Banner kann noch kurz
+  oben rechts aufblitzen, bevor es springt.
+- Warum Seam ein Banner nicht verschiebt, steht jetzt im Systemprotokoll (nur Fenstermaße, nie Inhalte).
+
 ## [1.6.0] — 2026-11-30
 
 ### Neu

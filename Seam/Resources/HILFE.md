@@ -257,6 +257,8 @@ senden darf.
 Klickst du auf Datum und Uhrzeit, klappt die Mitteilungszentrale wie gewohnt rechts auf; Seam
 verschiebt nur die Banner. Startet die Mitteilungszentrale von macOS neu, kann das erste Banner
 danach für ein paar Sekunden noch oben rechts erscheinen. Banner erscheinen auf dem Hauptbildschirm.
+Ein neues Banner kann kurz oben rechts aufblitzen, bevor es an seinen Platz springt: macOS
+antwortet beim Aufbau eines Banners langsam, Seam liest erst danach zu Ende.
 
 ## Stream Deck
 

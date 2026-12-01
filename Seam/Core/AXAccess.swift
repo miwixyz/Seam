@@ -373,9 +373,12 @@ private struct MenuReader {
 // MARK: - Mitteilungsbanner (E25)
 
 /// Was im Banner-Fenster der Mitteilungszentrale steckt (E25a.3).
-enum NotificationContent: Equatable {
+enum NotificationContent: Equatable, Sendable {
     /// Noch nichts aufgebaut (direkt nach `AXWindowCreated`).
     case empty
+    /// Zeitrahmen abgelaufen, bevor alles gelesen war: Solange macOS ein Banner aufbaut, braucht jeder
+    /// Bedienungshilfen-Aufruf ~33 ms (gemessen 01.12.). Kein Urteil, beim nächsten Schritt neu lesen.
+    case busy
     /// Nur Banner/Hinweise: Oberkante und Höhe des Stapels, Breite des breitesten Banners (AX).
     case banners(CGRect)
     /// Aufgeklappte Mitteilungszentrale oder unbekannter Aufbau: nicht verschieben.
@@ -408,33 +411,56 @@ extension AXAccess {
 
     /// Liest nur Rolle, Unterrolle, Lage, Größe (E25b), höchstens Tiefe 5 und 64 Elemente.
     /// Alles, was kein Banner und kein bekannter Behälter ist, ergibt `.other` (Standard sicher).
-    static func notificationContent(_ window: AXUIElement) -> NotificationContent {
+    /// Rückgabe dazu: bei `.other`/`.busy` der Grund (nur Rolle/Unterrolle, E25b) fürs Protokoll.
+    /// Läuft abseits des Hauptthreads (siehe `NotificationMover.tick`); Gesamtzeit trotzdem begrenzt
+    /// (STRIDE D): 64 Elemente × 3 Aufrufe × 0,25 s wären über 45 s.
+    static func notificationContent(_ window: AXUIElement,
+                                    timeLimit: TimeInterval = 1.0) -> (content: NotificationContent, reason: String?) {
+        var unknown: String?
+        var timedOut = false
         var budget = 64
-        // Gesamtzeit begrenzt (STRIDE D): läuft auf dem Hauptthread, 64 × 0,25 s wären ein Einfrieren.
-        let deadline = Date().addingTimeInterval(0.3)
+        let start = Date()
+        let deadline = start.addingTimeInterval(timeLimit)
         var union: CGRect?
         var widest: CGFloat = 0
         func walk(_ e: AXUIElement, _ depth: Int) -> Bool {   // false = unbekannt → .other
             budget -= 1
-            guard budget >= 0, depth <= 5, Date() < deadline else { return false }
+            guard Date() < deadline else {
+                timedOut = true
+                let total = Int(Date().timeIntervalSince(start) * 1000)
+                unknown = "Zeitrahmen (Tiefe \(depth), \(total) ms)"
+                return false
+            }
+            guard budget >= 0, depth <= 5 else {
+                unknown = "Grenze (Tiefe \(depth), Rest \(budget))"
+                return false
+            }
             AXUIElementSetMessagingTimeout(e, AXWindow.timeout)
             let role = string(e, .role) ?? ""
             let sub = string(e, .subrole) ?? ""
             if bannerSubroles.contains(sub) {
-                guard let p = point(e, .position), let s = size(e, .size) else { return false }
+                guard let p = point(e, .position), let s = size(e, .size) else {
+                    unknown = "\(sub) ohne Lage/Größe"
+                    return false
+                }
                 let r = CGRect(origin: p, size: s)
                 union = union.map { $0.union(r) } ?? r
                 widest = max(widest, s.width)
                 return true                                   // in Banner nicht hineinlesen
             }
             let container = (role == "AXGroup" && (sub.isEmpty || sub == "AXHostingView")) || role == "AXScrollArea"
-            guard container else { return false }
+            guard container else {
+                unknown = "\(role)/\(sub.isEmpty ? "-" : sub) in Tiefe \(depth)"
+                return false
+            }
             return elements(e, .children).allSatisfy { walk($0, depth + 1) }
         }
-        guard elements(window, .children).allSatisfy({ walk($0, 1) }) else { return .other }
+        guard elements(window, .children).allSatisfy({ walk($0, 1) }) else {
+            return (timedOut ? .busy : .other, unknown)
+        }
         // Breite = breitestes Banner, nicht die Vereinigung: Gleitet ein Banner noch herein, war die
         // Vereinigung kurz ~720 pt breit und der Stapel sprang (gemessen 30.11.).
-        return union.map { .banners(CGRect(x: $0.minX, y: $0.minY, width: widest, height: $0.height)) } ?? .empty
+        return (union.map { .banners(CGRect(x: $0.minX, y: $0.minY, width: widest, height: $0.height)) } ?? .empty, nil)
     }
 
     /// Einziger Schreibvorgang auf das Banner-Fenster (E25a.2): nur die Lage. Rückgabe: angenommen?

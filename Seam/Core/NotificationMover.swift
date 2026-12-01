@@ -133,6 +133,8 @@ final class NotificationMover {
 
     private func windowCreated() {
         home = nil            // neues Fenster: Ruhelage neu bestimmen
+        lastSkip = nil
+        Self.log.debug("Mitteilungszentrale meldet neues Fenster")
         beginTicking()
     }
 
@@ -143,59 +145,97 @@ final class NotificationMover {
         tickTask = Task { @MainActor [weak self] in
             var n = 0
             while !Task.isCancelled {
-                guard let self, self.tick() else { return }
+                guard let self, await self.tick(), !Task.isCancelled else { return }
                 n += 1
                 try? await Task.sleep(for: n < 12 ? .milliseconds(30) : .milliseconds(250))
             }
         }
     }
 
+    /// Letzter protokollierter Grund, warum nicht verschoben wurde (je Grund nur einmal, sonst alle 30 ms).
+    private var lastSkip: String?
+
+    /// Nicht verschoben: einmal je Grund ins Protokoll (eigene Apps scheitern nie stumm).
+    private func skip(_ reason: String) {
+        guard reason != lastSkip else { return }
+        lastSkip = reason
+        Self.log.notice("Mitteilungen nicht verschoben: \(reason, privacy: .public)")
+    }
+
+    /// `AXUIElement` über die Grenze zum Hintergrund-Task reichen (CF-Objekt, Aufrufe sind threadfest).
+    private struct AXRef: @unchecked Sendable { let element: AXUIElement }
+
     /// Ein Prüfschritt. Rückgabe false = Fenster ruht oder fehlt, Takt beenden.
-    private func tick() -> Bool {
+    private func tick() async -> Bool {
         let placement = prefs.notificationPlacement
         guard !placement.isSystemDefault, let pid else { return false }
         let screens = Screens.all()
         guard let w = AXAccess.notificationWindow(pid: pid, screenSizes: screens.map(\.frame.size)),
-              let pos = AXAccess.point(w, .position),
-              let size = AXAccess.size(w, .size) else { return false }
-        if pos.x < Self.restingX {
+              let seen = AXAccess.point(w, .position),
+              let size = AXAccess.size(w, .size) else {
+            skip("kein Banner-Fenster in Bildschirmgröße gefunden")
+            return false
+        }
+        if seen.x < Self.restingX {
             home = nil
+            lastSkip = nil
             return false
         }
         if home == nil {
             // Erste Sicht auf das Fenster: Es steht dort, wo macOS es hingesetzt hat.
-            home = screens.first { $0.frame.origin == pos && $0.frame.size == size }?.frame.origin
+            home = screens.first { $0.frame.origin == seen && $0.frame.size == size }?.frame.origin
                 ?? screens.first { $0.frame.size == size }?.frame.origin
         }
         guard let home, let screen = screens.first(where: { $0.frame.origin == home && $0.frame.size == size }) else {
+            skip("Bildschirm unklar (Fenster \(Int(seen.x)),\(Int(seen.y)) \(Int(size.width))×\(Int(size.height)))")
             return false
         }
-        let content = AXAccess.notificationContent(w)
-        if case .other = content { otherStreak += 1 } else { otherStreak = 0 }
+        // Abseits des Hauptthreads: Während macOS ein Banner aufbaut, kostet jeder Aufruf ~33 ms und ein
+        // Durchgang 330–500 ms (gemessen 01.12.). Im Hauptthread war die Grenze 0,3 s, das Ergebnis
+        // „unbekannt“, und Banner von Mail, Outlook, WhatsApp blieben oben rechts.
+        let ref = AXRef(element: w)
+        let (content, reason) = await Task.detached(priority: .userInitiated) {
+            AXAccess.notificationContent(ref.element)
+        }.value
+        // Während des Wartens kann sich alles geändert haben: neues Fenster, anderer Platz, Fenster in Ruhe.
+        guard !Task.isCancelled, prefs.notificationPlacement == placement, self.home == home,
+              let pos = AXAccess.point(w, .position), pos.x >= Self.restingX else { return true }
+        if case .other = content { otherStreak += 1 } else if content != .busy { otherStreak = 0 }
         switch content {
+        case .busy:
+            // Kein Urteil, Zähler unverändert: beim nächsten Schritt neu lesen.
+            skip("Mitteilungszentrale antwortet langsam, neuer Versuch: \(reason ?? "?")")
         case .other:
+            skip("unbekannter Aufbau: \(reason ?? "?")")
             // E25a.3: aufgeklappte Zentrale oder Unbekanntes → zurück an macOS' Platz. Erst beim dritten
             // Mal in Folge: Schließt ein Banner, meldet macOS kurz Zwischenzustände (gemessen 30.11.).
             if otherStreak >= 3, pos != home { move(w, to: home, reason: "zurück (kein reines Banner)") }
         case .empty:
             break
         case .banners(let union) where union.width > Self.maxBannerWidth:
-            break       // Zwischenzustand: einzelnes Banner kurz ~720 pt breit gemeldet (gemessen 30.11.)
+            // Zwischenzustand: einzelnes Banner kurz ~720 pt breit gemeldet (gemessen 30.11.)
+            skip("Banner \(Int(union.width)) pt breit (Zwischenzustand?)")
         case .banners(let union):
-            // Waagerecht nie aus der gelesenen Lage: Banner gleiten von rechts herein, mitten in der
-            // Bewegung gelesen stimmte x um ~380 pt nicht (gemessen 30.11.). macOS setzt sie immer
-            // `margin` vom rechten Bildschirmrand; Höhe und Oberkante kommen aus der Lesung.
-            let natural = CGRect(x: screen.frame.maxX - NotificationPlacement.margin - union.width,
-                                 y: union.minY + home.y - pos.y, width: union.width, height: union.height)
-            let off = placement.offset(stack: natural, visible: screen.visible)
-            let target = CGPoint(x: home.x + off.dx, y: home.y + off.dy)
-            // Unter 8 pt nicht nachführen: Beim Darüberfahren wächst ein Banner um 3–6 pt (gemessen 30.11.),
-            // sonst wackelt der Stapel mit. Echte Änderungen (neues Banner, Platzwechsel) sind ≥ 58 pt.
-            if abs(target.x - pos.x) >= 8 || abs(target.y - pos.y) >= 8 {
-                move(w, to: target, reason: placement.rawValue)
-            }
+            place(w, union: union, pos: pos, home: home, screen: screen)
         }
         return true
+    }
+
+    private func place(_ w: AXUIElement, union: CGRect, pos: CGPoint, home: CGPoint,
+                       screen: Screens.Info) {
+        let placement = prefs.notificationPlacement
+        // Waagerecht nie aus der gelesenen Lage: Banner gleiten von rechts herein, mitten in der
+        // Bewegung gelesen stimmte x um ~380 pt nicht (gemessen 30.11.). macOS setzt sie immer
+        // `margin` vom rechten Bildschirmrand; Höhe und Oberkante kommen aus der Lesung.
+        let natural = CGRect(x: screen.frame.maxX - NotificationPlacement.margin - union.width,
+                             y: union.minY + home.y - pos.y, width: union.width, height: union.height)
+        let off = placement.offset(stack: natural, visible: screen.visible)
+        let target = CGPoint(x: home.x + off.dx, y: home.y + off.dy)
+        // Unter 8 pt nicht nachführen: Beim Darüberfahren wächst ein Banner um 3–6 pt (gemessen 30.11.),
+        // sonst wackelt der Stapel mit. Echte Änderungen (neues Banner, Platzwechsel) sind ≥ 58 pt.
+        if abs(target.x - pos.x) >= 8 || abs(target.y - pos.y) >= 8 {
+            move(w, to: target, reason: placement.rawValue)
+        }
     }
 
     private func move(_ w: AXUIElement, to p: CGPoint, reason: String) {

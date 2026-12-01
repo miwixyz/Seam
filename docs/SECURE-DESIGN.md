@@ -1393,8 +1393,15 @@ meldet Seam den Beobachter neu an: macOS meldet diesen Neustart **nicht** als Ap
   ~720 pt breit) → Rücksetzen erst beim dritten unbekannten Befund in Folge, überbreite Banner werden
   übersprungen, Änderungen unter 8 pt nicht nachgeführt (Darüberfahren vergrößert um 3–6 pt).
   Lesen der Kinder zusätzlich auf 0,3 s Gesamtzeit begrenzt (Hauptthread).
+- *Nachgezogen 01.12. (1.6.1) nach Messung:* Solange macOS ein Banner aufbaut, braucht jeder AX-Aufruf
+  ~33 ms, ein Durchlauf 330–500 ms. Die 0,3-s-Grenze wurde als „unbekannt“ gewertet, Banner von Mail,
+  Outlook, WhatsApp blieben oben rechts. Seitdem läuft das Lesen der Kinder in einem Hintergrund-Task
+  (Hauptthread frei) mit 1 s Gesamtzeit; Zeitablauf ergibt `.busy` = kein Urteil, kein Rücksetzen,
+  neuer Versuch im nächsten Takt. Tiefe 5 und 64 Elemente bleiben.
 
-**E25d – Protokoll (E11):** Nur Platz, Versatz und Ergebnis des Setzens, keine Inhalte.
+**E25d – Protokoll (E11):** Platz, Versatz und Ergebnis des Setzens, keine Inhalte. Ab 1.6.1 zusätzlich
+der Grund, wenn Seam *nicht* verschiebt (einmal je Grund): Rolle/Unterrolle des unbekannten Elements,
+Lage und Größe des Fensters, Dauer des Durchlaufs, nie Titel oder Texte (nur Werte aus E25b).
 
 **Missbrauch/Fehlschlag:** (1) Apple ändert den Aufbau → Regel 3 greift, Seam tut nichts. (2) Seam
 stürzt ab, während das Fenster versetzt ist → beim nächsten Banner legt macOS das Fenster neu an
