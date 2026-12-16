@@ -6,6 +6,16 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
     <channel>
         <title>Seam</title>
         <item>
+            <title>1.7.0</title>
+            <pubDate>Wed, 16 Dec 2026 23:12:31 +0100</pubDate>
+            <link>https://github.com/miwixyz/Seam</link>
+            <sparkle:version>150</sparkle:version>
+            <sparkle:shortVersionString>1.7.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>27.0</sparkle:minimumSystemVersion>
+            <description><![CDATA[<meta charset="utf-8"><h3>Neu</h3><ul><li><b>Einstellungen sichern und laden.</b> Einstellungen → „Allgemein“ → „Einstellungen sichern …“ legt eine Datei an (Vorschlag: iCloud Drive), „Einstellungen laden …“ übernimmt sie auf dem zweiten Mac. Seam fragt vorher nach und startet danach neu. Dabei sind alle Schalter, Abstand, Abdunkeln, Supertaste, Umschalter, Dock-Vorschau, Mitteilungen und Link-Regeln; Space-Namen, Layouts und Hintergründe gehören zum jeweiligen Mac und bleiben, wie sie sind.</li></ul>]]></description>
+            <enclosure url="https://github.com/miwixyz/Seam/releases/download/v1.7.0/Seam-1.7.0.zip" length="6268703" type="application/octet-stream" sparkle:edSignature="WLGeNWJzx4hfO7nTXNTAVxCYl+O5km1ELTnJ9s6uDaQnGMwcLqPfYgltKUtw+pIZVbzbqB94ZQ03hlPQxn4mAA=="/>
+        </item>
+        <item>
             <title>1.6.5</title>
             <pubDate>Wed, 16 Dec 2026 22:55:27 +0100</pubDate>
             <link>https://github.com/miwixyz/Seam</link>
@@ -25,19 +35,9 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
             <description><![CDATA[<meta charset="utf-8"><h3>Behoben</h3><ul><li><b>macOS 27.3: Seam geht auch mit einer auf einzelne Apps beschränkten Freigabe.</b> macOS 27.3 fragt, ob Seam alle Apps steuern darf oder nur ausgewählte („Apps“). Bei der Auswahl tat Seam bisher gar nichts, auch nicht bei den erlaubten Apps, und zeigte keinen Hinweis. Jetzt wirken die Kürzel auf die erlaubten Apps. Drückt man ein Kürzel in einer nicht erlaubten App, sagt Seam, welche App fehlt und wo man sie erlaubt.</li><li><b>Neuer Name der Freigabe.</b> Ab macOS 27.3 heißt sie „Umgehen von Schutzfunktionen für System und Apps“. Hinweise, Einstellungen und Hilfe nennen jetzt den Namen, der zur Systemversion passt.</li></ul>]]></description>
             <enclosure url="https://github.com/miwixyz/Seam/releases/download/v1.6.4/Seam-1.6.4.zip" length="6256593" type="application/octet-stream" sparkle:edSignature="V2MNYlskUUBjAyv3XW+dWPE8irTD/g2Ut1MLQDViMUXz9R8gq74Q145KU4SpH6EzarOKu5ntBniN5fKYfgkwBg=="/>
         </item>
-        <item>
-            <title>1.6.3</title>
-            <pubDate>Tue, 01 Dec 2026 12:17:51 +0100</pubDate>
-            <link>https://github.com/miwixyz/Seam</link>
-            <sparkle:version>144</sparkle:version>
-            <sparkle:shortVersionString>1.6.3</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>27.0</sparkle:minimumSystemVersion>
-            <description><![CDATA[<meta charset="utf-8"><h3>Behoben</h3><ul><li><b>Mehrere Hinweise werden unten nicht mehr abgeschnitten (zweiter Anlauf).</b> Stehen zwei bleibende Hinweise übereinander (etwa Erinnerungen oder Rückfragen einer App), meldet macOS eine falsche Breite. Seam hielt das für einen Übergang und rückte den Stapel nicht nach. Jetzt rechnet Seam dann mit der normalen Bannerbreite und schiebt den Stapel trotzdem ganz ins Bild.</li></ul>]]></description>
-            <enclosure url="https://github.com/miwixyz/Seam/releases/download/v1.6.3/Seam-1.6.3.zip" length="6254537" type="application/octet-stream" sparkle:edSignature="TNoVDXoGkR1fNrxDdO1vhl9lB3OiVOnIaIVs679r0521noIlXdHQb6ZoyBuWOlNM+C+C5G0fUaq2r2T6tjsOAA=="/>
-        </item>
     </channel>
 </rss>
 <!-- sparkle-signatures:
-edSignature: rdimyLdZajLboCfgfcgJjMXuS3qjGYMyHHb6PI5huG0FUvnd86WfhHonddrl82gQJvv1eXKFErOkMn/UsaTZDg==
-length: 4106
+edSignature: UpUqgBFeD2u5QyHCMXtyY8RWEwB1Zg475V2CtnKc9/UN14OnIfzcW1LOYHJ8rJQrASAGCNDnfPKf/NF6aouxDg==
+length: 4201
 -->
