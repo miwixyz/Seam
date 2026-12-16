@@ -49,6 +49,9 @@ vertrauenswürdig**) · (6) Seam ↔ Netz.
   nur der Messprototyp in `spike/`, der nicht Teil der App ist.
 - **Geändert 19.10. (E17, Michaels Zustimmung):** einzige Ausnahme ist das Einsortieren der Layouts
   in `InputSynth.swift` — Positivliste und Pflichten in E17a. Das Beobachten bleibt passiv.
+- **Ergänzt 16.12.:** `DragController` fragt während einer Geste den Sondertasten-Zustand ab
+  (`NSEvent.modifierFlags`, nur ⌥, wie der Umschalter in E21d). Gehaltene Option übergibt die Geste
+  an macOS: Seam tut dann nichts. Keine Tastatur-Beobachtung, kein neuer Beobachter.
 
 ### E3 – Von fremden Fenstern nur Form und Lage lesen
 - **Entschieden:** Seam liest ausschließlich die Attribute Rolle, Unterrolle, Position, Größe,

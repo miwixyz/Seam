@@ -49,6 +49,8 @@ final class DragController {
         var pending: (Command, Screens.Info)?
         /// Ursprüngliche Größe, falls beim Herausziehen wiederhergestellt.
         var restoredOriginal: CGRect?
+        /// Option war während der Geste gehalten: macOS übernimmt, Seam tut nichts mehr.
+        var handedToSystem = false
         init(candidates: [(window: AXWindow, start: CGRect)], downPoint: CGPoint) {
             self.candidates = candidates
             self.downPoint = downPoint
@@ -100,7 +102,9 @@ final class DragController {
     }
 
     private func mouseDragged() {
-        guard let g = gesture, g.mode == .moving, prefs.dragSnap else { return }
+        guard let g = gesture else { return }
+        if handOverIfOption(g) { return }
+        guard g.mode == .moving, prefs.dragSnap else { return }
         let p = Screens.mouse
         guard let screen = Screens.containing(p) else { return }
         let o = screen.orientation
@@ -118,7 +122,7 @@ final class DragController {
     private func mouseUp() {
         guard let g = gesture else { return }
         overlay.hide()
-        if let w = g.leading {
+        if !handOverIfOption(g), let w = g.leading {
             switch g.mode {
             case .moving:
                 if let (cmd, screen) = g.pending, let cur = w.frame {
@@ -158,9 +162,29 @@ final class DragController {
         case .resizing?: g.mode = .resizing
         case .moving?:
             g.mode = .moving
-            restoreSizeIfSnapped(g, w: w, now: raw)
+            if !handOverIfOption(g) { restoreSizeIfSnapped(g, w: w, now: raw) }
         case nil: break
         }
+    }
+
+    /// Option gehalten → die Geste gehört macOS (Kacheln mit ⌥ beim Ziehen, symmetrisches
+    /// Größeziehen mit ⌥). Seam blendet seine Fläche aus und dockt, zieht mit oder stellt beim
+    /// Loslassen nichts her, sonst kämpften beide um dasselbe Fenster (Idee aus Vorsaint 3.4.5).
+    /// Einmal gehalten gilt für die ganze Geste. Gelesen wird nur der Sondertasten-Zustand (E2).
+    private func handOverIfOption(_ g: Gesture) -> Bool {
+        if !g.handedToSystem, Self.handsToSystem(NSEvent.modifierFlags) {
+            g.handedToSystem = true
+            g.pending = nil
+            g.engaged = false
+            overlay.hide()
+            Self.log.notice("Option gehalten: Ziehen bleibt bei macOS")
+        }
+        return g.handedToSystem
+    }
+
+    /// Option gehalten (allein oder mit anderen Sondertasten).
+    nonisolated static func handsToSystem(_ flags: NSEvent.ModifierFlags) -> Bool {
+        flags.contains(.option)
     }
 
     /// Rahmen, wie der Nutzer ihn gezogen hat: Kanten, die er nicht gepackt hat,

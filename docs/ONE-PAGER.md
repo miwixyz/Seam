@@ -22,6 +22,8 @@ Die Besonderheit ist die Naht. Mit ⌃⌥S teilst du den Bildschirm zwischen dem
 
 **Mitteilungen an deinem Platz.** macOS zeigt Mitteilungen immer oben rechts, gern genau über Browser-Tabs und Knöpfen. In den Einstellungen klickst du einen von neun Plätzen an: eine Ecke, eine Kante oder die Bildschirmmitte. Kommen mehrere Mitteilungen auf einmal, stapelt Seam sie dort. Die aufgeklappte Mitteilungszentrale bleibt rechts. Mit „Testmitteilung zeigen“ siehst du gleich, wie es aussieht. Ab Werk aus. Seam liest dafür nur Lage und Größe der Banner, nie Absender oder Text.
 
+**Option gehört macOS (1.6.5).** Hältst du beim Ziehen die Option-Taste, zeigt Seam keine Andockfläche und zieht keine Nachbarn mit. Dann kachelt macOS das Fenster wie gewohnt, und Größeziehen mit Option wirkt auf beide Seiten. Ohne Option bleibt alles wie bisher.
+
 ---
 
 ## Neu in 1.5

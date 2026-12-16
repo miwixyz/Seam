@@ -2,6 +2,15 @@
 
 Alle nennenswerten Änderungen an Seam.
 
+## [1.6.5] — 2026-12-16
+
+### Neu
+
+- **Option beim Ziehen überlässt das Fenster macOS.** Hältst du beim Ziehen die Option-Taste,
+  zeigt Seam keine Andockfläche, dockt nicht an und zieht keine Nachbarn mit. So kommen sich das
+  Kacheln von macOS (Fenster mit gehaltener Option-Taste ziehen) und Seam nicht mehr in die Quere,
+  und Größeziehen mit Option wirkt wieder auf beide Seiten. Ohne Option bleibt alles wie bisher.
+
 ## [1.6.4] — 2026-12-16
 
 ### Behoben

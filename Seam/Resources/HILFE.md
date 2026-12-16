@@ -215,6 +215,10 @@ Loslassen dockt es an. Linker oder rechter Rand in der Mitte: Hälfte. Ecken: Vi
 Rand: maximieren. Unterer Rand: Drittel und zwei Drittel. Ziehst du ein angedocktes Fenster
 wieder heraus, bekommt es seine ursprüngliche Größe zurück.
 
+Hältst du beim Ziehen die Option-Taste, hält sich Seam heraus: keine Fläche, kein Andocken, kein
+Mitziehen. Dann gilt, was macOS selbst mit Option macht (Kacheln beim Verschieben, Größe auf beiden
+Seiten beim Größeziehen).
+
 ## Fensterumschalter
 
 Einschalten: Einstellungen (Zahnrad) → „Seam-Umschalter verwenden“. Halte ⌘ und drück Tab: Seam

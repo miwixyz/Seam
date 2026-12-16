@@ -51,7 +51,8 @@ Voraussetzungen: macOS 27, Mac mit Apple-Chip. Kostenlos, Open Source (MIT).
 - **Tastenkürzel** für Hälften, Viertel, Drittel, zwei Drittel, maximieren, zentrieren,
   ursprüngliche Größe und Bildschirmwechsel, mit eigenem Satz für Hochkant-Bildschirme.
 - **Andocken per Ziehen** an den Bildschirmrand mit Vorschaufläche, Raster 24 × 12 (quer) bzw.
-  12 × 24 (hochkant).
+  12 × 24 (hochkant). Mit gehaltener Option-Taste bleibt das Ziehen bei macOS (Kacheln, Größe
+  auf beiden Seiten), Seam dockt dann nicht an und zieht nicht mit.
 - **Glas-Fenster in der Menüleiste** (0.4): alle Anordnungen als Kacheln mit Piktogramm, Quer/Hochkant
   passend zum Bildschirm des Zielfensters, aktueller Space oben, Knöpfe für Abdunkeln, Spaces,
   Einstellungen und Hilfe. Einstellungen im eigenen Fenster im selben Look, erscheinen im aktuellen Space (0.4.2).

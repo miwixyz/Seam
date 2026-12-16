@@ -32,4 +32,14 @@ final class GestureModeTests: XCTestCase {
         XCTAssertFalse(Geometry.close(start, start.offsetBy(dx: 3, dy: 0)))
         XCTAssertFalse(Geometry.close(start, CGRect(x: 100, y: 100, width: 803, height: 600)))
     }
+
+    /// Option beim Ziehen = macOS übernimmt (Kacheln/symmetrisches Größeziehen), Seam hält sich raus.
+    func testOptionHandsGestureToSystem() {
+        XCTAssertTrue(DragController.handsToSystem([.option]))
+        XCTAssertTrue(DragController.handsToSystem([.option, .shift]))
+        XCTAssertTrue(DragController.handsToSystem([.option, .capsLock]))
+        XCTAssertFalse(DragController.handsToSystem([]))
+        XCTAssertFalse(DragController.handsToSystem([.command]))
+        XCTAssertFalse(DragController.handsToSystem([.shift, .control, .capsLock]))
+    }
 }
