@@ -2,6 +2,16 @@
 
 Alle nennenswerten Änderungen an Seam.
 
+## [1.8.0] — 2026-12-16
+
+### Neu
+
+- **Suche im Umschalter.** Ist der Umschalter mit ⌘Tab offen, tipp einfach los: Seam zeigt nur
+  noch Fenster, deren App-Name oder Titel passt (Groß-/Kleinschreibung und Akzente egal, mehrere
+  Wörter müssen alle passen). Ab dem ersten Buchstaben bleibt der Umschalter offen, auch wenn du ⌘
+  loslässt; Return oder Klick holt das Fenster nach vorn, Esc bricht ab, Rückschritt löscht.
+  Q beendet die markierte App weiterhin, solange du nicht suchst.
+
 ## [1.7.0] — 2026-12-16
 
 ### Neu

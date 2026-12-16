@@ -12,6 +12,8 @@ final class PreviewModel {
     var columns = 1
     /// Dock-Vorschau: eine Zeile, keine Markierung beim Öffnen.
     var showsSelection = true
+    /// Umschalter-Suche (1.8): nil = keine Suche, sonst der getippte Text. Die Dock-Vorschau setzt es nie.
+    var query: String?
     @ObservationIgnored var onHover: ((Int) -> Void)?
     @ObservationIgnored var onClick: ((Int) -> Void)?
     /// Zeigerlage beim Öffnen. Öffnet sich die Vorschau unter dem ruhenden Zeiger, meldet macOS ein
@@ -27,6 +29,7 @@ final class PreviewModel {
         images = list.reduce(into: [:]) { r, w in r[w.id] = WindowCatalog.cachedImage(w.id) }
         pointerAtOpen = NSEvent.mouseLocation
         lastHovered = nil
+        query = nil
     }
 
     /// Zeiger über Kachel `i`. Zählt erst, wenn sich der Zeiger seit dem Öffnen bewegt hat.
@@ -101,6 +104,27 @@ final class PreviewPanel: NSPanel {
     }
 }
 
+/// Suchzeile im Umschalter: das Getippte, bei null Treffern ein Hinweis.
+private struct SearchLine: View {
+    let query: String
+    let empty: Bool
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+            Text(verbatim: query).font(.system(size: 13, weight: .medium))
+            if empty { Text("Keine Treffer").font(.system(size: 12)).foregroundStyle(.secondary) }
+            Spacer(minLength: 0)
+        }
+        .frame(minWidth: 240, alignment: .leading)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 6)
+        .background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 8))
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(Text("Suche: \(query)"))
+    }
+}
+
 /// Erster Klick zählt, auch wenn das Fenster nicht vorn ist (Dock-Vorschau).
 private final class FirstClickHostingView<Content: View>: NSHostingView<Content> {
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
@@ -127,6 +151,7 @@ struct WindowGridView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Self.spacing) {
+            if let query = model.query { SearchLine(query: query, empty: model.windows.isEmpty) }
             ForEach(Self.rows(model.windows, columns: model.columns), id: \.first?.id) { row in
                 HStack(alignment: .top, spacing: Self.spacing) {
                     ForEach(row) { tile in

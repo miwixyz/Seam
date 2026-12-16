@@ -1044,6 +1044,11 @@ laufendem System-Umschalter ankommt, ist ohne echten Tastendruck nicht messbar �
   Sondertasten, keine Zeichen, ohne Freigabe), solange der Umschalter offen ist (alle 16 ms,
   höchstens 30 s). Pfeile, Esc, Return und Q kommen nur an, weil das eigene Umschalter-Fenster
   Tastaturfokus hat (`keyDown(with:)` im eigenen Panel), wie bei jeder App in ihrem eigenen Fenster.
+  **Ergänzt 16.12. (Suche):** Buchstaben, Ziffern und Leerzeichen kommen auf demselben Weg (nur im
+  eigenen Panel, nur solange es offen ist) und filtern die Liste; der Text liegt nur im Arbeitsspeicher,
+  wird beim Schließen verworfen und nie protokolliert (das Protokoll nennt nur die Trefferzahl).
+  Gemessen: Hat ein anderes Fenster den Fokus (z. B. ein Freigabe-Dialog von macOS), kommt keine
+  Taste bei Seam an; Tasten landen dann dort, nicht bei Seam.
   **Verworfen (vorerst):** macOS' ⌘Tab per nicht dokumentierter Funktion abschalten — erst, wenn
   Michaels Test zeigt, dass das registrierte Kürzel nicht ankommt (dann eigener Durchgang).
 - **E21e – Dock lesen, nicht steuern.** Neue AX-Attribute `AXChildren`, `AXSelectedChildren`,

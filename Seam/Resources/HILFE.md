@@ -229,6 +229,12 @@ wählt, Q beendet die App des markierten Fensters (sie fragt selbst nach ungesic
 Ein Klick auf eine Vorschau wählt sie ebenfalls. Ein kurzer Druck auf ⌘Tab springt direkt zur App,
 die du davor benutzt hast; die Liste ist nach deiner Nutzung sortiert.
 
+**Suchen:** Tipp bei offenem Umschalter einfach los, mit oder ohne gehaltenes ⌘. Oben erscheint
+eine Suchzeile, und es bleiben nur Fenster, deren App-Name oder Titel passt (Groß-/Kleinschreibung
+und Akzente egal; bei mehreren Wörtern müssen alle passen). Ab dem ersten Buchstaben bleibt der
+Umschalter offen, auch wenn du ⌘ loslässt: Return oder Klick holt das Fenster nach vorn, Esc bricht
+ab, Rückschritt löscht ein Zeichen. Solange du suchst, ist Q ein Buchstabe und beendet keine App.
+
 Damit ⌘Tab bei Seam ankommt, schaltet Seam den Umschalter von macOS ab, solange seiner an ist.
 Beim Ausschalten und beim Beenden schaltet Seam ihn wieder ein. Stürzt Seam einmal ab, bleibt ⌘Tab
 bis zum nächsten Start von Seam ohne Funktion; Seam schaltet ihn dann zuerst wieder ein.

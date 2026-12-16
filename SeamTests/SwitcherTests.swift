@@ -195,4 +195,37 @@ final class HoverGateTests: XCTestCase {
         XCTAssertTrue(PreviewModel.pointerMoved(from: start, to: CGPoint(x: 510, y: 400)))
         XCTAssertTrue(PreviewModel.pointerMoved(from: nil, to: start))
     }
+
+    // MARK: Suche (1.8)
+
+    func testSearchMatchesAppNameAndTitleIgnoringCaseAndAccents() {
+        let names: [pid_t: String] = [1: "Safari", 2: "Mail", 3: "Café Notizen"]
+        let list = [
+            CatalogWindow(id: 1, pid: 1, title: "Apple – Startseite", frame: .zero, onScreen: true),
+            CatalogWindow(id: 2, pid: 2, title: "Posteingang", frame: .zero, onScreen: true),
+            CatalogWindow(id: 3, pid: 3, title: "Einkauf", frame: .zero, onScreen: true),
+            CatalogWindow(id: 4, pid: 1, title: "Mailchimp Login", frame: .zero, onScreen: true),
+        ]
+        func ids(_ q: String) -> [CGWindowID] {
+            Switcher.filter(list, query: q) { names[$0.pid] ?? "" }.map(\.id)
+        }
+        XCTAssertEqual(ids("mail"), [2, 4], "App-Name und Titel, Reihenfolge bleibt")
+        XCTAssertEqual(ids("SAFARI"), [1, 4])
+        XCTAssertEqual(ids("cafe"), [3], "Akzent egal")
+        XCTAssertEqual(ids("safari login"), [4], "jedes Wort muss passen, auch über Name und Titel")
+        XCTAssertEqual(ids("xyz"), [])
+        XCTAssertEqual(ids("  "), [1, 2, 3, 4], "nur Leerzeichen filtert nicht")
+    }
+
+    func testSearchAcceptsOnlySingleLettersDigitsAndSpace() {
+        XCTAssertEqual(Switcher.searchCharacter("a"), "a")
+        XCTAssertEqual(Switcher.searchCharacter("ä"), "ä")
+        XCTAssertEqual(Switcher.searchCharacter("7"), "7")
+        XCTAssertEqual(Switcher.searchCharacter(" "), " ")
+        XCTAssertNil(Switcher.searchCharacter("\t"))
+        XCTAssertNil(Switcher.searchCharacter("\u{7F}"))
+        XCTAssertNil(Switcher.searchCharacter("-"))
+        XCTAssertNil(Switcher.searchCharacter("ab"))
+        XCTAssertNil(Switcher.searchCharacter(nil))
+    }
 }

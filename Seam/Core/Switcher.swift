@@ -6,7 +6,9 @@ import OSLog
 ///
 /// E21d: Geöffnet wird über registrierte Kürzel (`Hotkeys`), das Loslassen von ⌘ liest Seam aus
 /// `NSEvent.modifierFlags` (nur Sondertasten-Zustand). Pfeile, Esc, Return und Q erreichen Seam nur,
-/// weil das eigene Panel Tastaturfokus hat.
+/// weil das eigene Panel Tastaturfokus hat. Ebenso Buchstaben für die Suche (1.8): Wer tippt, filtert
+/// nach App-Name und Fenstertitel; ab dem ersten Zeichen bleibt der Umschalter nach dem Loslassen
+/// von ⌘ offen, bis Return, Klick oder Esc.
 @MainActor
 final class Switcher {
 
@@ -37,6 +39,9 @@ final class Switcher {
     private var previousApp: NSRunningApplication?
     private var loadTask: Task<Void, Never>?
     private var imageTask: Task<Void, Never>?
+    /// Alle geladenen Fenster; `model.windows` ist davon der gefilterte Teil.
+    private var allWindows: [CatalogWindow] = []
+    private var screen: Screens.Info?
 
     /// Apps in der Reihenfolge der Nutzung (zuletzt aktiv zuerst), von macOS gemeldet. Nur Prozessnummern.
     private var appOrder: [pid_t] = []
@@ -106,10 +111,10 @@ final class Switcher {
         pending = PendingSteps()
         let start = Self.start(steps: steps, list: list, mode: mode ?? .all, front: previousApp?.processIdentifier)
         let screen = Screens.containing(Screens.mouse) ?? Screens.all().first
-        let columns = Self.columns(count: list.count, tileWidth: prefs.previewSize.tileWidth,
-                                   maxWidth: (screen?.visible.width ?? 1200) * 0.92)
+        self.screen = screen
+        allWindows = list
         model.showsSelection = true
-        model.reset(list, size: prefs.previewSize, columns: columns, selection: start)
+        model.reset(list, size: prefs.previewSize, columns: columns(for: list.count), selection: start)
         if !Self.modifierHeld {
             commit()                         // schon losgelassen, bevor die Liste da war
             return
@@ -122,6 +127,11 @@ final class Switcher {
         }
     }
 
+    private func columns(for count: Int) -> Int {
+        Self.columns(count: count, tileWidth: prefs.previewSize.tileWidth,
+                     maxWidth: (screen?.visible.width ?? 1200) * 0.92)
+    }
+
     private func step(_ delta: Int) {
         guard loaded else { pending.press(delta); return }
         model.selection = Self.wrap(model.selection + delta, count: model.windows.count)
@@ -131,7 +141,8 @@ final class Switcher {
     private func commit() {
         let target = model.windows.indices.contains(model.selection) ? model.windows[model.selection] : nil
         close()
-        if let target { WindowCatalog.activate(target) }
+        // Suche ohne Treffer: nichts wechseln, die vorher aktive App behält den Fokus (wie Esc).
+        if let target { WindowCatalog.activate(target) } else { previousApp?.activate() }
     }
 
     /// Esc: nichts wechseln, die vorher aktive App behält den Fokus.
@@ -148,11 +159,23 @@ final class Switcher {
         imageTask?.cancel()
         panel.acceptsKey = false
         panel.orderOut(nil)
+        model.query = nil
+        allWindows = []
     }
 
     private func show(on screen: Screens.Info?) {
         guard let screen else { return }
         panel.acceptsKey = true
+        place(on: screen)
+        panel.makeKeyAndOrderFront(nil)
+        let list = model.windows, tile = prefs.previewSize.tileWidth
+        imageTask = Task { [weak self] in
+            await WindowCatalog.captureImages(for: list, tileWidth: tile) { id, image in self?.model.images[id] = image }
+        }
+    }
+
+    /// Panel auf die Größe des Inhalts bringen, mittig auf dem Bildschirm.
+    private func place(on screen: Screens.Info) {
         panel.contentView?.layoutSubtreeIfNeeded()
         var size = panel.fittingSize
         size.width = min(size.width, screen.visible.width * 0.95)
@@ -160,11 +183,6 @@ final class Switcher {
         let rect = CGRect(x: screen.visible.midX - size.width / 2, y: screen.visible.midY - size.height / 2,
                           width: size.width, height: size.height)
         panel.setFrame(Geometry.toAppKit(rect, primaryHeight: Screens.primaryHeight), display: true)
-        panel.makeKeyAndOrderFront(nil)
-        let list = model.windows, tile = prefs.previewSize.tileWidth
-        imageTask = Task { [weak self] in
-            await WindowCatalog.captureImages(for: list, tileWidth: tile) { id, image in self?.model.images[id] = image }
-        }
     }
 
     // MARK: Tasten im eigenen Panel (E21d)
@@ -184,8 +202,51 @@ final class Switcher {
         case 124: step(1)                                  // →
         case 126: step(-cols)                              // ↑
         case 125: step(cols)                               // ↓
-        case 12: quitSelectedApp()                         // Q (gleiche Taste auf US und DE)
-        default: break
+        case 51: erase()                                   // Rückschritt
+        case 12 where model.query == nil: quitSelectedApp()  // Q (gleiche Taste auf US und DE), nur ohne Suche
+        default: type(e.charactersIgnoringModifiers)
+        }
+    }
+
+    // MARK: Suche (1.8)
+
+    private func type(_ chars: String?) {
+        guard loaded, let c = Self.searchCharacter(chars) else { return }
+        search((model.query ?? "") + c)
+    }
+
+    private func erase() {
+        guard let q = model.query, !q.isEmpty else { return }
+        search(String(q.dropLast()))
+    }
+
+    private func search(_ query: String) {
+        openedAt = Date()                    // tippt noch: nicht nach `maxOpen` zumachen
+        let hits = Self.filter(allWindows, query: query) { WindowCatalog.sanitize($0.app?.localizedName) }
+        Self.log.notice("Suche: \(hits.count, privacy: .public) von \(self.allWindows.count, privacy: .public) Fenstern")
+        model.query = query
+        model.windows = hits
+        model.columns = columns(for: hits.count)
+        model.selection = 0
+        if let screen, panel.isVisible { place(on: screen) }
+    }
+
+    /// Ein Zeichen, das in die Suche darf: genau ein Buchstabe, eine Ziffer oder ein Leerzeichen.
+    nonisolated static func searchCharacter(_ chars: String?) -> String? {
+        guard let chars, chars.count == 1, let c = chars.first,
+              c.isLetter || c.isNumber || c == " " else { return nil }
+        return String(c)
+    }
+
+    /// Jedes Wort der Suche muss im App-Namen oder Fenstertitel stehen; Groß-/Kleinschreibung und
+    /// Akzente zählen nicht. Reihenfolge bleibt (zuletzt benutzt zuerst).
+    nonisolated static func filter(_ list: [CatalogWindow], query: String,
+                                   appName: (CatalogWindow) -> String) -> [CatalogWindow] {
+        let words = query.split(separator: " ").map(String.init)
+        guard !words.isEmpty else { return list }
+        return list.filter { w in
+            let text = appName(w) + " " + w.title
+            return words.allSatisfy { text.range(of: $0, options: [.caseInsensitive, .diacriticInsensitive]) != nil }
         }
     }
 
@@ -194,6 +255,7 @@ final class Switcher {
         guard model.windows.indices.contains(model.selection) else { return }
         let pid = model.windows[model.selection].pid
         NSRunningApplication(processIdentifier: pid)?.terminate()
+        allWindows.removeAll { $0.pid == pid }
         let rest = model.windows.filter { $0.pid != pid }
         guard !rest.isEmpty else { close(); return }
         model.windows = rest
@@ -216,7 +278,8 @@ final class Switcher {
     private func tick() {
         guard mode != nil else { return }
         if Date().timeIntervalSince(openedAt) > Self.maxOpen { cancel(); return }
-        if !Self.modifierHeld {
+        // Nach dem ersten getippten Zeichen beendet erst Return, Klick oder Esc den Umschalter.
+        if !Self.modifierHeld, model.query == nil {
             if loaded { commit() } else { pending.release() }
         }
     }

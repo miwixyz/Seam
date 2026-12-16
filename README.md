@@ -64,7 +64,8 @@ Voraussetzungen: macOS 27, Mac mit Apple-Chip. Kostenlos, Open Source (MIT).
   [Velja](https://sindresorhus.com/velja), eigener Code. Der Link-Teil hat keinen Zugriff auf die
   Bedienungshilfen (eigener Ordner `Seam/Links`, per Lint-Regel erzwungen).
 - **Fensterumschalter** (ab Werk aus): ⌘Tab alle Fenster mit Vorschaubild (auch minimierte und
-  auf anderen Schreibtischen), ⌘< die Fenster der vorderen App, ⇧ zurück, Esc, Q beendet die App.
+  auf anderen Schreibtischen), ⌘< die Fenster der vorderen App, ⇧ zurück, Esc, Q beendet die App,
+  Tippen sucht nach App-Name und Fenstertitel.
   Schaltet dafür den Umschalter von macOS ab, solange er an ist, und beim Beenden wieder ein.
 - **Dock-Vorschau** (ab Werk aus): Fenster einer App beim Zeigen auf ihr Dock-Symbol, Klick holt
   das Fenster nach vorn. Vorschaugröße und Verzögerung einstellbar (0 bis 2 s, ab Werk 0,5 s).

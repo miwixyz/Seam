@@ -18,6 +18,11 @@ Die Besonderheit ist die Naht. Mit ⌃⌥S teilst du den Bildschirm zwischen dem
 
 ---
 
+## Neu in 1.8
+
+**Suche im Umschalter.** Bei offenem ⌘Tab einfach lostippen: Es bleiben nur Fenster, deren App-Name
+oder Titel passt. Ab dem ersten Buchstaben bleibt der Umschalter offen, Return holt das Fenster nach vorn.
+
 ## Neu in 1.7
 
 **Einstellungen mitnehmen.** „Einstellungen sichern …“ schreibt die Einrichtung in eine Datei (Vorschlag
