@@ -1413,6 +1413,48 @@ stürzt ab, während das Fenster versetzt ist → beim nächsten Banner legt mac
 bzw. setzt es auf (0, 0) (gemessen nach Neustart des Prozesses). (3) Im Ernstfall: Platz „oben
 rechts“ wählen.
 
+### E26 – Einstellungen als Datei sichern und laden (1.7, Durchgang 2026-12-16, VOR dem Code)
+
+Michael, 16.12.: „Ja, bauen“ (Idee aus Vorsaint 3.4.4/3.4.5, GPL-3, nur Ideenquelle): Mac mini und
+MacBook sollen dieselbe Seam-Einrichtung bekommen, ohne Terminal.
+
+**Entschieden:**
+- **Nur auf Knopfdruck**, kein Hintergrund-Abgleich: „Einstellungen sichern …“ (Sichern-Fenster,
+  Vorschlag iCloud Drive, `Seam-Einstellungen.plist`) und „Einstellungen laden …“ (Öffnen-Fenster).
+  Seam liest nie von selbst eine Datei, also kein Wettlauf zwischen zwei Macs und keine Datei, die
+  ein anderes Programm unbemerkt hinlegen kann.
+- **Format:** Property List über `PropertyListSerialization` (Werte-Parser, kein Code, kein
+  `NSKeyedUnarchiver`). Oberste Ebene ein Wörterbuch mit `format = "dev.mwlr.seam.settings"`,
+  `version = 1` und `settings`. Fehlt der Marker oder ist die Version unbekannt → abgelehnt.
+- **Größe:** Datei über 512 KB wird vor dem Parsen abgelehnt (echte Datei: wenige KB).
+- **Positivliste mit Typ je Schlüssel** (`SettingsTransfer.portable`). Unbekannte Schlüssel und
+  falsche Typen werden übersprungen und gezählt, nie geschrieben. Bereiche (Abstand 0/5/10/20,
+  Enum-Werte, Listenlängen, Link-Regeln) prüft danach die **vorhandene Ladeprüfung** von
+  `Preferences.init` und `LinkRouter.init` — eine Prüfstelle für Datei und UserDefaults.
+  Zusätzlich vor dem Schreiben: Text höchstens 1 KB, Liste höchstens 200 Einträge à 1 KB,
+  Daten (Link-Regeln) höchstens 256 KB.
+- **Nicht in der Datei (gerätegebunden oder Zustand):** Space-Namen und -Plätze, Bildschirm-
+  Kennungen (Abdunkeln je Bildschirm, Hintergrund-Versatz), Layouts, alle Pfade (Hintergrund,
+  Stream-Deck-Bilder), Space-Reihenfolge-Merker, `systemSwitcherOff`, Sparkle-Schlüssel,
+  Fenstergrößen der Dialoge. Pfade bleiben damit auch privat.
+- **Laden:** Bestätigung mit Anzahl („18 Einstellungen übernehmen, Seam startet neu“), dann
+  schreiben und Seam neu starten. Übertragbare Schlüssel, die die Datei gar nicht nennt, gehen auf
+  die Werkseinstellung (beim Sichern standen sie dort auf Werk); falsch getypte bleiben unverändert
+  (Messung 16.12.: Sichern schreibt nur gesetzte Werte, 17 von 30 bei Michael). Der Neustart läuft über `/bin/sh -c 'sleep 1; /usr/bin/open "$0"'`
+  mit dem Bundle-Pfad als **Argument**, nicht im Befehlstext; danach normales Beenden (stellt den
+  System-Umschalter wieder her, E21i). Der neue Start lädt alles durch die Ladeprüfung.
+- **iCloud-Platzhalter:** Lesen über `NSFileCoordinator`, damit eine ausgelagerte Datei erst
+  geladen wird.
+
+**Verworfen:** Datei unter `~/.config` beim Start lesen (wie Vorsaint): synchronisiert nicht
+zwischen Macs und wäre ein stiller Eingang. JSON: kein Vorteil, `UserDefaults` hat schon plist-Typen.
+
+**Missbrauch/Fehlschlag:** (1) Fremde, präparierte Datei → kann nur Seam-Einstellungen setzen, die der
+Nutzer auch selbst setzen könnte (STRIDE „T“ für UserDefaults gilt unverändert); schlimmster Fall:
+Links öffnen in einem anderen installierten Browser, eine Funktion ist an/aus. Die Bestätigung nennt
+die Anzahl. (2) Kaputte Datei → Meldung, nichts geschrieben. (3) Neustart scheitert → Seam ist
+beendet, Start über Programme; Einstellungen sind dann schon geschrieben.
+
 ## Abhängigkeiten
 
 | Abhängigkeit | Entscheidung | Warum |

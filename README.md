@@ -75,6 +75,8 @@ Voraussetzungen: macOS 27, Mac mit Apple-Chip. Kostenlos, Open Source (MIT).
 - **Mitteilungen** (ab Werk aus = oben rechts wie macOS): neun Plätze für die Mitteilungsbanner,
   Testmitteilung. Verschiebt nur das Banner-Fenster der Mitteilungszentrale, nur dessen Lage, und nur
   solange reine Banner darin stehen; die aufgeklappte Zentrale bleibt rechts (E25).
+- **Einstellungen sichern/laden**: Datei (Vorschlag iCloud Drive) für den zweiten Mac; nur
+  geräteunabhängige Einstellungen aus einer festen Liste, mit Typprüfung, Rückfrage und Neustart (E26).
 - **Stream Deck** (ab Werk aus): Plugin mit Regler „Naht“ (Stufen, Stufenanzeige, Drücken teilt) und
   „Platz“ (feste Flächen als Taste oder als Regler mit Ring), vier fertige Profile für Stream Deck +
   und Neo. Dazu „Layout“ (speichern/aufräumen, Taste halten), „Hintergrund“ (Bild ←/→ aus einem gewählten Ordner, nur lokal)

@@ -137,6 +137,15 @@ struct SettingsView: View {
                 Button("Stream Deck …") { openWindow(id: "streamdeck") }
                     .buttonStyle(CardButtonStyle())
                     .padding(.vertical, FamilyTheme.Space.s)
+                divider
+                // 1.7 (E26): gleiche Einrichtung auf dem zweiten Mac, ohne Terminal.
+                HStack(spacing: FamilyTheme.Space.s) {
+                    Button("Einstellungen sichern …") { SettingsFileActions.save() }
+                        .buttonStyle(CardButtonStyle())
+                    Button("Einstellungen laden …") { SettingsFileActions.load() }
+                        .buttonStyle(CardButtonStyle())
+                }
+                .padding(.vertical, FamilyTheme.Space.s)
                 if let updater = engine.updater {
                     divider
                     Button("Nach Updates suchen …") { updater.checkForUpdates() }

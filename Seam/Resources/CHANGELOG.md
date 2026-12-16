@@ -2,6 +2,16 @@
 
 Alle nennenswerten Änderungen an Seam.
 
+## [1.7.0] — 2026-12-16
+
+### Neu
+
+- **Einstellungen sichern und laden.** Einstellungen → „Allgemein“ → „Einstellungen sichern …“
+  legt eine Datei an (Vorschlag: iCloud Drive), „Einstellungen laden …“ übernimmt sie auf dem
+  zweiten Mac. Seam fragt vorher nach und startet danach neu. Dabei sind alle Schalter, Abstand,
+  Abdunkeln, Supertaste, Umschalter, Dock-Vorschau, Mitteilungen und Link-Regeln; Space-Namen,
+  Layouts und Hintergründe gehören zum jeweiligen Mac und bleiben, wie sie sind.
+
 ## [1.6.5] — 2026-12-16
 
 ### Neu

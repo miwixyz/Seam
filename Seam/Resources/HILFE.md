@@ -360,6 +360,18 @@ Fenster der App, die du zuletzt benutzt hast; fährst du über eine Kachel, sieh
 Kürzel. Für hochkant gestellte Bildschirme gilt ein eigener Satz, oben umschaltbar mit
 „Quer“ / „Hochkant“.
 
+## Einstellungen auf den zweiten Mac
+
+Einstellungen → „Allgemein“ → „Einstellungen sichern …“ speichert deine Einrichtung in eine Datei;
+vorgeschlagen ist iCloud Drive, dann liegt sie auf dem anderen Mac schon bereit. Dort
+„Einstellungen laden …“ wählen und die Datei öffnen. Seam zeigt, wie viele Einstellungen es übernimmt,
+und startet nach dem Ja neu.
+
+Mit dabei: alle Schalter, Abstand, Abdunkeln (Stärke, ausgenommene Apps), Supertaste, Umschalter,
+Dock-Vorschau, Kürzel-Blatt, Platz der Mitteilungen, Standard-Browser und Link-Regeln. Nicht dabei,
+weil sie zu diesem Mac gehören: Space-Namen, Layouts, Hintergründe, Einstellungen pro Bildschirm und
+der Bildordner für das Stream Deck. Was in der Datei fehlt, steht danach auf Werkseinstellung.
+
 ## Updates
 
 Seam sucht über Sparkle nach neuen Versionen. Beim ersten Mal fragt es, ob es das automatisch

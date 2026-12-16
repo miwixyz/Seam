@@ -18,6 +18,12 @@ Die Besonderheit ist die Naht. Mit ⌃⌥S teilst du den Bildschirm zwischen dem
 
 ---
 
+## Neu in 1.7
+
+**Einstellungen mitnehmen.** „Einstellungen sichern …“ schreibt die Einrichtung in eine Datei (Vorschlag
+iCloud Drive), „Einstellungen laden …“ übernimmt sie auf dem zweiten Mac, nach Rückfrage und mit Neustart.
+Space-Namen, Layouts und Hintergründe bleiben auf dem jeweiligen Mac.
+
 ## Neu in 1.6
 
 **Mitteilungen an deinem Platz.** macOS zeigt Mitteilungen immer oben rechts, gern genau über Browser-Tabs und Knöpfen. In den Einstellungen klickst du einen von neun Plätzen an: eine Ecke, eine Kante oder die Bildschirmmitte. Kommen mehrere Mitteilungen auf einmal, stapelt Seam sie dort. Die aufgeklappte Mitteilungszentrale bleibt rechts. Mit „Testmitteilung zeigen“ siehst du gleich, wie es aussieht. Ab Werk aus. Seam liest dafür nur Lage und Größe der Banner, nie Absender oder Text.
