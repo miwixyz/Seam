@@ -6,6 +6,16 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
     <channel>
         <title>Seam</title>
         <item>
+            <title>1.6.5</title>
+            <pubDate>Wed, 16 Dec 2026 22:55:27 +0100</pubDate>
+            <link>https://github.com/miwixyz/Seam</link>
+            <sparkle:version>148</sparkle:version>
+            <sparkle:shortVersionString>1.6.5</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>27.0</sparkle:minimumSystemVersion>
+            <description><![CDATA[<meta charset="utf-8"><h3>Neu</h3><ul><li><b>Option beim Ziehen überlässt das Fenster macOS.</b> Hältst du beim Ziehen die Option-Taste, zeigt Seam keine Andockfläche, dockt nicht an und zieht keine Nachbarn mit. So kommen sich das Kacheln von macOS (Fenster mit gehaltener Option-Taste ziehen) und Seam nicht mehr in die Quere, und Größeziehen mit Option wirkt wieder auf beide Seiten. Ohne Option bleibt alles wie bisher.</li></ul>]]></description>
+            <enclosure url="https://github.com/miwixyz/Seam/releases/download/v1.6.5/Seam-1.6.5.zip" length="6257278" type="application/octet-stream" sparkle:edSignature="f7dApuKLjCf4yjTQ5WALiNYf9I4S5Z9AdqMSxkwTqw3HNV0pBtBsuSb55GftC0sbBbDbDktoMYEWxScg5fKwAg=="/>
+        </item>
+        <item>
             <title>1.6.4</title>
             <pubDate>Wed, 16 Dec 2026 16:15:29 +0100</pubDate>
             <link>https://github.com/miwixyz/Seam</link>
@@ -25,19 +35,9 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
             <description><![CDATA[<meta charset="utf-8"><h3>Behoben</h3><ul><li><b>Mehrere Hinweise werden unten nicht mehr abgeschnitten (zweiter Anlauf).</b> Stehen zwei bleibende Hinweise übereinander (etwa Erinnerungen oder Rückfragen einer App), meldet macOS eine falsche Breite. Seam hielt das für einen Übergang und rückte den Stapel nicht nach. Jetzt rechnet Seam dann mit der normalen Bannerbreite und schiebt den Stapel trotzdem ganz ins Bild.</li></ul>]]></description>
             <enclosure url="https://github.com/miwixyz/Seam/releases/download/v1.6.3/Seam-1.6.3.zip" length="6254537" type="application/octet-stream" sparkle:edSignature="TNoVDXoGkR1fNrxDdO1vhl9lB3OiVOnIaIVs679r0521noIlXdHQb6ZoyBuWOlNM+C+C5G0fUaq2r2T6tjsOAA=="/>
         </item>
-        <item>
-            <title>1.6.2</title>
-            <pubDate>Tue, 01 Dec 2026 11:53:34 +0100</pubDate>
-            <link>https://github.com/miwixyz/Seam</link>
-            <sparkle:version>142</sparkle:version>
-            <sparkle:shortVersionString>1.6.2</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>27.0</sparkle:minimumSystemVersion>
-            <description><![CDATA[<meta charset="utf-8"><h3>Behoben</h3><ul><li><b>Mehrere Mitteilungen werden unten nicht mehr abgeschnitten.</b> Kam ein zweites Banner dazu, solange das erste noch zu sehen war, blieb der Stapel auf der Höhe für ein Banner stehen und das neue ragte unten aus dem Bild. Seam rückt den Stapel jetzt nach, sobald ein Banner dazukommt oder verschwindet.</li></ul>]]></description>
-            <enclosure url="https://github.com/miwixyz/Seam/releases/download/v1.6.2/Seam-1.6.2.zip" length="6254048" type="application/octet-stream" sparkle:edSignature="knPSBkkfevWD4aGPcqroY+A+TA01ntK/2SuNI4b5C8LzxRqTVVgiuaPpWdrxtyU+fJrgvqpS1B1ge2lnP06oAw=="/>
-        </item>
     </channel>
 </rss>
 <!-- sparkle-signatures:
-edSignature: K50r8/b9uVXlx2t44x/BdPhP8yLdaExqs199WbIEKDmYRppnRUSzFU5KkD9rWYJ17Eq7l95nTCshMDNIaUPzAA==
-length: 4030
+edSignature: rdimyLdZajLboCfgfcgJjMXuS3qjGYMyHHb6PI5huG0FUvnd86WfhHonddrl82gQJvv1eXKFErOkMn/UsaTZDg==
+length: 4106
 -->
