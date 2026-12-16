@@ -6,6 +6,16 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
     <channel>
         <title>Seam</title>
         <item>
+            <title>1.8.0</title>
+            <pubDate>Wed, 16 Dec 2026 23:29:32 +0100</pubDate>
+            <link>https://github.com/miwixyz/Seam</link>
+            <sparkle:version>152</sparkle:version>
+            <sparkle:shortVersionString>1.8.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>27.0</sparkle:minimumSystemVersion>
+            <description><![CDATA[<meta charset="utf-8"><h3>Neu</h3><ul><li><b>Suche im Umschalter.</b> Ist der Umschalter mit ⌘Tab offen, tipp einfach los: Seam zeigt nur noch Fenster, deren App-Name oder Titel passt (Groß-/Kleinschreibung und Akzente egal, mehrere Wörter müssen alle passen). Ab dem ersten Buchstaben bleibt der Umschalter offen, auch wenn du ⌘ loslässt; Return oder Klick holt das Fenster nach vorn, Esc bricht ab, Rückschritt löscht. Q beendet die markierte App weiterhin, solange du nicht suchst.</li></ul>]]></description>
+            <enclosure url="https://github.com/miwixyz/Seam/releases/download/v1.8.0/Seam-1.8.0.zip" length="6275113" type="application/octet-stream" sparkle:edSignature="61x1nnu4gJdXQIYZs5RHdQlhAJmzmf7eo5KCYpZYi1m5I+U/H5GZ/h6apGejMHsUmWzFFJFlvzaIJiarPBmaAw=="/>
+        </item>
+        <item>
             <title>1.7.0</title>
             <pubDate>Wed, 16 Dec 2026 23:12:31 +0100</pubDate>
             <link>https://github.com/miwixyz/Seam</link>
@@ -25,19 +35,9 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
             <description><![CDATA[<meta charset="utf-8"><h3>Neu</h3><ul><li><b>Option beim Ziehen überlässt das Fenster macOS.</b> Hältst du beim Ziehen die Option-Taste, zeigt Seam keine Andockfläche, dockt nicht an und zieht keine Nachbarn mit. So kommen sich das Kacheln von macOS (Fenster mit gehaltener Option-Taste ziehen) und Seam nicht mehr in die Quere, und Größeziehen mit Option wirkt wieder auf beide Seiten. Ohne Option bleibt alles wie bisher.</li></ul>]]></description>
             <enclosure url="https://github.com/miwixyz/Seam/releases/download/v1.6.5/Seam-1.6.5.zip" length="6257278" type="application/octet-stream" sparkle:edSignature="f7dApuKLjCf4yjTQ5WALiNYf9I4S5Z9AdqMSxkwTqw3HNV0pBtBsuSb55GftC0sbBbDbDktoMYEWxScg5fKwAg=="/>
         </item>
-        <item>
-            <title>1.6.4</title>
-            <pubDate>Wed, 16 Dec 2026 16:15:29 +0100</pubDate>
-            <link>https://github.com/miwixyz/Seam</link>
-            <sparkle:version>146</sparkle:version>
-            <sparkle:shortVersionString>1.6.4</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>27.0</sparkle:minimumSystemVersion>
-            <description><![CDATA[<meta charset="utf-8"><h3>Behoben</h3><ul><li><b>macOS 27.3: Seam geht auch mit einer auf einzelne Apps beschränkten Freigabe.</b> macOS 27.3 fragt, ob Seam alle Apps steuern darf oder nur ausgewählte („Apps“). Bei der Auswahl tat Seam bisher gar nichts, auch nicht bei den erlaubten Apps, und zeigte keinen Hinweis. Jetzt wirken die Kürzel auf die erlaubten Apps. Drückt man ein Kürzel in einer nicht erlaubten App, sagt Seam, welche App fehlt und wo man sie erlaubt.</li><li><b>Neuer Name der Freigabe.</b> Ab macOS 27.3 heißt sie „Umgehen von Schutzfunktionen für System und Apps“. Hinweise, Einstellungen und Hilfe nennen jetzt den Namen, der zur Systemversion passt.</li></ul>]]></description>
-            <enclosure url="https://github.com/miwixyz/Seam/releases/download/v1.6.4/Seam-1.6.4.zip" length="6256593" type="application/octet-stream" sparkle:edSignature="V2MNYlskUUBjAyv3XW+dWPE8irTD/g2Ut1MLQDViMUXz9R8gq74Q145KU4SpH6EzarOKu5ntBniN5fKYfgkwBg=="/>
-        </item>
     </channel>
 </rss>
 <!-- sparkle-signatures:
-edSignature: UpUqgBFeD2u5QyHCMXtyY8RWEwB1Zg475V2CtnKc9/UN14OnIfzcW1LOYHJ8rJQrASAGCNDnfPKf/NF6aouxDg==
-length: 4201
+edSignature: KhuGrEWVVwGTsXkrIFfrLSxOcv22/ljpq8W6Eq2VnlLrKfyq/qJ5gdP3ZYa8S9ZVtERUmT+85WCnuUsYzM9JBw==
+length: 4009
 -->
