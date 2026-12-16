@@ -6,6 +6,16 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
     <channel>
         <title>Seam</title>
         <item>
+            <title>1.6.4</title>
+            <pubDate>Wed, 16 Dec 2026 16:15:29 +0100</pubDate>
+            <link>https://github.com/miwixyz/Seam</link>
+            <sparkle:version>146</sparkle:version>
+            <sparkle:shortVersionString>1.6.4</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>27.0</sparkle:minimumSystemVersion>
+            <description><![CDATA[<meta charset="utf-8"><h3>Behoben</h3><ul><li><b>macOS 27.3: Seam geht auch mit einer auf einzelne Apps beschränkten Freigabe.</b> macOS 27.3 fragt, ob Seam alle Apps steuern darf oder nur ausgewählte („Apps“). Bei der Auswahl tat Seam bisher gar nichts, auch nicht bei den erlaubten Apps, und zeigte keinen Hinweis. Jetzt wirken die Kürzel auf die erlaubten Apps. Drückt man ein Kürzel in einer nicht erlaubten App, sagt Seam, welche App fehlt und wo man sie erlaubt.</li><li><b>Neuer Name der Freigabe.</b> Ab macOS 27.3 heißt sie „Umgehen von Schutzfunktionen für System und Apps“. Hinweise, Einstellungen und Hilfe nennen jetzt den Namen, der zur Systemversion passt.</li></ul>]]></description>
+            <enclosure url="https://github.com/miwixyz/Seam/releases/download/v1.6.4/Seam-1.6.4.zip" length="6256593" type="application/octet-stream" sparkle:edSignature="V2MNYlskUUBjAyv3XW+dWPE8irTD/g2Ut1MLQDViMUXz9R8gq74Q145KU4SpH6EzarOKu5ntBniN5fKYfgkwBg=="/>
+        </item>
+        <item>
             <title>1.6.3</title>
             <pubDate>Tue, 01 Dec 2026 12:17:51 +0100</pubDate>
             <link>https://github.com/miwixyz/Seam</link>
@@ -25,19 +35,9 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
             <description><![CDATA[<meta charset="utf-8"><h3>Behoben</h3><ul><li><b>Mehrere Mitteilungen werden unten nicht mehr abgeschnitten.</b> Kam ein zweites Banner dazu, solange das erste noch zu sehen war, blieb der Stapel auf der Höhe für ein Banner stehen und das neue ragte unten aus dem Bild. Seam rückt den Stapel jetzt nach, sobald ein Banner dazukommt oder verschwindet.</li></ul>]]></description>
             <enclosure url="https://github.com/miwixyz/Seam/releases/download/v1.6.2/Seam-1.6.2.zip" length="6254048" type="application/octet-stream" sparkle:edSignature="knPSBkkfevWD4aGPcqroY+A+TA01ntK/2SuNI4b5C8LzxRqTVVgiuaPpWdrxtyU+fJrgvqpS1B1ge2lnP06oAw=="/>
         </item>
-        <item>
-            <title>1.6.1</title>
-            <pubDate>Tue, 01 Dec 2026 09:45:44 +0100</pubDate>
-            <link>https://github.com/miwixyz/Seam</link>
-            <sparkle:version>140</sparkle:version>
-            <sparkle:shortVersionString>1.6.1</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>27.0</sparkle:minimumSystemVersion>
-            <description><![CDATA[<meta charset="utf-8"><h3>Behoben</h3><ul><li><b>Mitteilungen landen gleich am gewählten Platz.</b> Banner von Mail, Outlook, WhatsApp und anderen Apps blieben oben rechts stehen und sprangen erst an den gewählten Platz, wenn man eines wegklickte. Seam gab beim Prüfen der Banner zu früh auf, weil macOS beim Aufbau eines Banners langsam antwortet. Jetzt wartet Seam bis zu einer Sekunde und blockiert dabei nichts. Ein neues Banner kann noch kurz oben rechts aufblitzen, bevor es springt.</li><li>Warum Seam ein Banner nicht verschiebt, steht jetzt im Systemprotokoll (nur Fenstermaße, nie Inhalte).</li></ul>]]></description>
-            <enclosure url="https://github.com/miwixyz/Seam/releases/download/v1.6.1/Seam-1.6.1.zip" length="6252799" type="application/octet-stream" sparkle:edSignature="uXk6jzVWjTpruJQ/XPSDDlqPnEN+cQWXabIP1yQr5XXzHUcsDKolLMPy8+wn/Yrm3mI2TdsP4fJ5ER92JzEEBQ=="/>
-        </item>
     </channel>
 </rss>
 <!-- sparkle-signatures:
-edSignature: GpaWp8yjeITb7YS3t2kUS03+SO0Loyr0ye6Y2vtcLg86uU1hxHUbZGKfDGSqr31oYPBVlPtegvRE4MGMqf0AAA==
-length: 3949
+edSignature: K50r8/b9uVXlx2t44x/BdPhP8yLdaExqs199WbIEKDmYRppnRUSzFU5KkD9rWYJ17Eq7l95nTCshMDNIaUPzAA==
+length: 4030
 -->
