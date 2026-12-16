@@ -540,7 +540,7 @@ extension SettingsView {
                  + "nur solange das Blatt sichtbar ist. Es erscheint nur bei ⌘ allein",
                  symbol: "info.circle", color: FamilyTheme.textSecondary)
             if prefs.commandSheetEnabled, !engine.isTrusted {
-                note("Ohne Freigabe „Bedienungshilfen“ zeigt Seam kein Blatt",
+                note("Ohne Freigabe „\(AXAccess.permissionName)“ zeigt Seam kein Blatt",
                      symbol: "exclamationmark.triangle", color: FamilyTheme.warning)
             }
         }
@@ -596,7 +596,7 @@ extension SettingsView {
                      symbol: "exclamationmark.triangle", color: FamilyTheme.warning)
             }
             if prefs.deckEnabled, !engine.isTrusted {
-                note("Ohne Freigabe „Bedienungshilfen“ passiert am Gerät nichts",
+                note("Ohne Freigabe „\(AXAccess.permissionName)“ passiert am Gerät nichts",
                      symbol: "exclamationmark.triangle", color: FamilyTheme.warning)
             }
         }

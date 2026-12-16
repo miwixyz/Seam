@@ -2,6 +2,18 @@
 
 Alle nennenswerten Änderungen an Seam.
 
+## [1.6.4] — 2026-12-16
+
+### Behoben
+
+- **macOS 27.3: Seam geht auch mit einer auf einzelne Apps beschränkten Freigabe.** macOS 27.3
+  fragt, ob Seam alle Apps steuern darf oder nur ausgewählte („Apps“). Bei der Auswahl tat Seam
+  bisher gar nichts, auch nicht bei den erlaubten Apps, und zeigte keinen Hinweis. Jetzt wirken
+  die Kürzel auf die erlaubten Apps. Drückt man ein Kürzel in einer nicht erlaubten App, sagt Seam,
+  welche App fehlt und wo man sie erlaubt.
+- **Neuer Name der Freigabe.** Ab macOS 27.3 heißt sie „Umgehen von Schutzfunktionen für System
+  und Apps“. Hinweise, Einstellungen und Hilfe nennen jetzt den Namen, der zur Systemversion passt.
+
 ## [1.6.3] — 2026-12-01
 
 ### Behoben

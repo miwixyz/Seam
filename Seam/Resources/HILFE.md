@@ -6,14 +6,21 @@ liegen Knöpfe für Abdunkeln, Spaces, Einstellungen (Zahnrad), Hilfe und Beende
 Hilfe und „Spaces benennen“ öffnen sich immer im Space, in dem du gerade bist.
 
 Das Symbol in der Menüleiste zeigt einen Kopf mit Panda-Ohren und ein Fenster mit Naht.
-**Durchgestrichen** heißt: Die Freigabe „Gerätesteuerung und Datenzugriff“ fehlt (siehe unten).
+**Durchgestrichen** heißt: Die Freigabe fehlt (siehe „Einrichten“).
 **Fenster gefüllt** heißt: Der Mac bleibt zugeklappt wach (siehe „Wach bei zugeklapptem Deckel“).
 
 ## Einrichten
 
-Seam braucht die Freigabe **Gerätesteuerung und Datenzugriff** (früher „Bedienungshilfen“), sonst darf es
-fremde Fenster nicht bewegen. Öffne Systemeinstellungen → Datenschutz & Sicherheit →
-Gerätesteuerung und Datenzugriff und schalte Seam ein. Seam merkt die Freigabe selbst, ein Neustart ist nicht nötig.
+Seam braucht eine Freigabe, sonst darf es fremde Fenster nicht bewegen. Ab macOS 27.3 heißt sie
+**Umgehen von Schutzfunktionen für System und Apps**, unter macOS 27.0 bis 27.2 **Gerätesteuerung und
+Datenzugriff**. Öffne Systemeinstellungen → Datenschutz & Sicherheit → diese Freigabe und erlaube Seam.
+Seam merkt die Freigabe selbst, ein Neustart ist nicht nötig.
+
+Ab macOS 27.3 fragt macOS, ob Seam alle Apps steuern darf („Schutzfunktionen des Systems umgehen“)
+oder nur ausgewählte („Apps“). Seam funktioniert mit beidem. Bei „Apps“ wirkt Seam nur auf die
+gewählten Apps; drückst du ein Kürzel in einer anderen App, sagt Seam, welche App fehlt. Steht
+eine App dort auf „Erst fragen“, darf Seam sie ebenfalls nicht steuern; stell sie im Info-Knopf (i)
+bei Seam auf dauerhaft erlaubt. Die Dock-Vorschau braucht die volle Freigabe.
 
 Damit Seam nach dem Anmelden läuft, setze in den Einstellungen (Zahnrad) den Haken bei „Bei Anmeldung starten“.
 

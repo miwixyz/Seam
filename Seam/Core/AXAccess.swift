@@ -112,6 +112,36 @@ enum AXAccess {
         _ = AXIsProcessTrustedWithOptions([key: true] as CFDictionary)
     }
 
+    /// Name der Freigabe in den Systemeinstellungen. macOS 27.3 hat „Gerätesteuerung und
+    /// Datenzugriff“ aufgeteilt; Seam steht seitdem unter „Umgehen von Schutzfunktionen für System
+    /// und Apps“ (gemessen 16.12. auf 27.3, Build 26C62).
+    static var permissionName: String {
+        let v273 = OperatingSystemVersion(majorVersion: 27, minorVersion: 3, patchVersion: 0)
+        return ProcessInfo.processInfo.isOperatingSystemAtLeast(v273)
+            ? "Umgehen von Schutzfunktionen für System und Apps" : "Gerätesteuerung und Datenzugriff"
+    }
+
+    /// Ergebnis einer Fokusabfrage. `blocked`: macOS 27.3, die Freigabe ist auf einzelne Apps
+    /// beschränkt und diese App nicht erlaubt. `isTrusted` sagt dann trotzdem „ja“, die App
+    /// antwortet mit `apiDisabled` (gemessen 16.12.).
+    struct Focus {
+        var window: AXWindow?
+        var blocked: pid_t?
+    }
+
+    /// Fokusfenster einer App samt Fehlerart, mit genau EINER Anfrage: Eine hängende App darf den
+    /// Hauptthread nicht mehrfach blockieren (Codex-Gegenprüfung 16.12.).
+    static func focus(of pid: pid_t) -> Focus {
+        let app = AXUIElementCreateApplication(pid)
+        AXUIElementSetMessagingTimeout(app, AXWindow.timeout)
+        var v: CFTypeRef?
+        let e = AXUIElementCopyAttributeValue(app, AXAttribute.focusedWindow.rawValue as CFString, &v)
+        guard e == .success, let v, CFGetTypeID(v) == AXUIElementGetTypeID() else {
+            return Focus(window: nil, blocked: e == .apiDisabled ? pid : nil)
+        }
+        return Focus(window: AXWindow(v as! AXUIElement), blocked: nil)   // swiftlint:disable:this force_cast
+    }
+
     private static func copy(_ e: AXUIElement, _ a: AXAttribute) -> CFTypeRef? {
         var v: CFTypeRef?
         guard AXUIElementCopyAttributeValue(e, a.rawValue as CFString, &v) == .success else { return nil }
@@ -170,21 +200,27 @@ enum AXAccess {
 
     /// Das gerade fokussierte Fenster (für Tastenkürzel). Nie ein Fenster von Seam selbst (E4):
     /// sonst setzte ⌃⌥← bei offenem Einstellungsfenster Seams eigenes Fenster (Code-Audit 09.10.).
-    static func focusedWindow() -> AXWindow? {
+    static func focusedWindow() -> Focus {
         let system = AXUIElementCreateSystemWide()
         AXUIElementSetMessagingTimeout(system, AXWindow.timeout)
-        guard let app = element(system, .focusedApplication),
-              let win = element(app, .focusedWindow) else { return nil }
-        let w = AXWindow(win)
-        return w.pid != ProcessInfo.processInfo.processIdentifier && w.isManageable ? w : nil
+        let me = ProcessInfo.processInfo.processIdentifier
+        var f: Focus
+        if let app = element(system, .focusedApplication) {
+            f = Focus(window: element(app, .focusedWindow).map(AXWindow.init), blocked: nil)
+        } else if let pid = NSWorkspace.shared.frontmostApplication?.processIdentifier, pid != me {
+            // macOS 27.3, Freigabe auf einzelne Apps beschränkt: Das systemweite Element liefert
+            // dann keine Fokus-App, auch wenn die vordere App erlaubt ist. Die App direkt zu
+            // fragen geht (gemessen 16.12.). Nur in diesem Fall, damit nichts doppelt gefragt wird.
+            f = focus(of: pid)
+        } else {
+            return Focus(window: nil, blocked: nil)
+        }
+        if let w = f.window, w.pid == me || !w.isManageable { f.window = nil }
+        return f
     }
 
     /// Fokusfenster einer bestimmten App (E12: App wurde aktiviert, gehört ihr Fenster zu einem Paar?).
-    static func focusedWindow(of pid: pid_t) -> AXWindow? {
-        let app = AXUIElementCreateApplication(pid)
-        AXUIElementSetMessagingTimeout(app, AXWindow.timeout)
-        return element(app, .focusedWindow).map(AXWindow.init)
-    }
+    static func focusedWindow(of pid: pid_t) -> AXWindow? { focus(of: pid).window }
 
     // MARK: Dock (E21e) — nur lesend, nur am Dock-Prozess
 

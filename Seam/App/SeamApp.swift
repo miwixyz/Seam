@@ -394,7 +394,7 @@ final class Engine {
             Self.log.notice("\(cmd.rawValue, privacy: .public): Seam läuft nicht (Freigabe fehlt)")
             return .notRunning
         }
-        guard let pid = targetPID, let w = AXAccess.focusedWindow(of: pid), w.isManageable else {
+        guard let pid = targetPID, let w = actions.focusedWindow(of: pid), w.isManageable else {
             Self.log.notice("\(cmd.rawValue, privacy: .public): kein verwaltbares Fenster bei der Ziel-App")
             return .noWindow
         }

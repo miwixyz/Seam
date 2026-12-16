@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <!-- Erst erhöhen, wenn diese Seite gegen das Release gelesen wurde. -->
-<meta name="seam:documented-version" content="1.6.0">
+<meta name="seam:documented-version" content="1.6.4">
 <title>Seam: Fenster anordnen auf dem Mac, mit einer Naht zwischen zwei Fenstern</title>
 <meta name="description" content="Seam ordnet Fenster auf deinem Mac per Tastenkürzel oder durch Ziehen an. Zwei Fenster teilen sich eine Kante, und wenn du sie verschiebst, gehen beide mit. Kostenlos und Open Source.">
 <link rel="icon" href="favicon.png" type="image/png">
@@ -417,7 +417,7 @@
 <section id="datenschutz">
   <div class="wrap">
     <h2>Seam sieht deine Fenster, nicht ihren Inhalt</h2>
-    <p class="lead">Um Fenster anderer Apps zu bewegen, braucht Seam die Freigabe „Gerätesteuerung und Datenzugriff“ von macOS. Diese Freigabe erlaubt sehr viel, doch Seam nutzt davon nur einen kleinen Teil.</p>
+    <p class="lead">Um Fenster anderer Apps zu bewegen, braucht Seam eine Freigabe von macOS: ab macOS 27.3 „Umgehen von Schutzfunktionen für System und Apps“, davor „Gerätesteuerung und Datenzugriff“. Diese Freigabe erlaubt sehr viel, doch Seam nutzt davon nur einen kleinen Teil.</p>
     <div class="privacy-grid">
       <div class="privacy-item"><span class="check"><svg class="ico" aria-hidden="true"><use href="#i-eyeoff"/></svg></span><p><strong>Nur Lage und Größe</strong>Von anderen Fenstern liest Seam Lage, Größe und Rolle, also ob es ein normales App-Fenster ist. Nur wenn du das Kürzel-Blatt einschaltest, kommt die Menüleiste der vordersten App dazu: Menüpunkte mit Kürzel, nur im Arbeitsspeicher, nur solange das Blatt sichtbar ist. Fürs Abdunkeln schaut es nur nach, welches Fenster vorn liegt, für die Space-Namen nur, welcher Space gerade aktiv ist. Hast du einen eigenen Platz für Mitteilungen gewählt, liest Seam von den Bannern nur Lage und Größe, nie Absender oder Text. Hast du Apps vom Abdunkeln ausgenommen, vergleicht Seam die App-Kennung der Fenster mit dieser Liste. Titel und Bilder der Fenster sieht Seam nur, wenn du Umschalter oder Dock-Vorschau einschaltest. Dann braucht es die Freigabe „Bildschirmaufnahme“. Die Bilder entstehen erst, wenn du ⌘Tab drückst oder aufs Dock zeigst, und bleiben im Arbeitsspeicher, nie auf der Festplatte oder im Protokoll.</p></div>
       <div class="privacy-item"><span class="check"><svg class="ico" aria-hidden="true"><use href="#i-keyboard"/></svg></span><p><strong>Keine Tastatur mitlesen</strong>Seam meldet seine Kürzel bei macOS an und bekommt nur diese Kombinationen mitgeteilt. Die Supertaste läuft im getrennten Helfer SeamKeys: Er sieht die Tasten, um Sondertasten dazuzugeben, speichert und protokolliert aber keine und kann sonst nichts. Die Maus beobachtet Seam nur, um das Ziehen zu erkennen, und verändert keine Klicks. Einzige Ausnahme: Beim Aufräumen der Layouts bewegt Seam selbst die Maus und drückt ⌃← / ⌃→. Mit eingeschaltetem Stream Deck nimmt Seam über einen lokalen, geschützten Socket nur feste Befehle seines eigenen, signierten Plugins an.</p></div>
@@ -435,7 +435,7 @@
     <div class="steps">
       <div class="step card"><div class="n">1</div><h3>Laden</h3><p>Lade die ZIP-Datei des neuesten Release von <a href="https://github.com/miwixyz/Seam/releases/latest">GitHub</a> herunter.</p></div>
       <div class="step card"><div class="n">2</div><h3>Auspacken</h3><p>Öffne die ZIP-Datei per Doppelklick und zieh <strong>Seam.app</strong> in den Ordner <em>Programme</em>.</p></div>
-      <div class="step card"><div class="n">3</div><h3>Freigeben</h3><p>Starte Seam und schalte es in den Systemeinstellungen unter <em>Datenschutz &amp; Sicherheit → Gerätesteuerung und Datenzugriff</em> ein (früher hieß die Liste „Bedienungshilfen“). Fehlt die Freigabe, zeigt das Seam-Fenster einen Knopf, der die Stelle direkt öffnet.</p></div>
+      <div class="step card"><div class="n">3</div><h3>Freigeben</h3><p>Starte Seam und schalte es in den Systemeinstellungen unter <em>Datenschutz &amp; Sicherheit → Umgehen von Schutzfunktionen für System und Apps</em> frei (bis macOS 27.2: „Gerätesteuerung und Datenzugriff“). Wählst du dort „Apps“, wirkt Seam nur auf die gewählten Apps und sagt dir, wenn eine fehlt. Fehlt die Freigabe, zeigt das Seam-Fenster einen Knopf, der die Stelle direkt öffnet.</p></div>
     </div>
   </div>
 </section>

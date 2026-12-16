@@ -90,7 +90,7 @@ struct PopoverView: View {
     @ViewBuilder
     private var notices: some View {
         if !engine.isTrusted {
-            notice(icon: "exclamationmark.triangle", text: "Freigabe „Gerätesteuerung und Datenzugriff“ fehlt",
+            notice(icon: "exclamationmark.triangle", text: "Freigabe „\(AXAccess.permissionName)“ fehlt",
                    action: "Öffnen", color: FamilyTheme.warning) { engine.openAccessibilitySettings() }
         }
         if !engine.failedShortcuts.isEmpty {

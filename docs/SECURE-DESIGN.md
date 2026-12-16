@@ -1446,6 +1446,13 @@ Adresse aus dem offiziellen README (Slopsquat).
    Schlüsselbund) kann der Angreifer kein Update ausliefern, das Seam annimmt.
 4. **Im Ernstfall:** Freigabe in Systemeinstellungen → Datenschutz → Bedienungshilfen entziehen; Seam
    zeigt dann einen Hinweis statt still nichts zu tun (Kalli-Muster).
+5. **Eingeschränkte Freigabe (macOS 27.3, Seam 1.6.4).** Die Freigabe heißt jetzt „Umgehen von
+   Schutzfunktionen für System und Apps“ und lässt sich auf einzelne Apps beschränken (je App
+   „Erst fragen“ oder dauerhaft). `AXIsProcessTrusted` sagt dann trotzdem „ja“; nicht erlaubte Apps
+   antworten mit `apiDisabled`, das systemweite Element liefert nichts. Seam fragt dann die vordere
+   App (`NSWorkspace.frontmostApplication`) direkt und meldet gesperrte Apps sichtbar. Keine neue
+   Fläche: gelesen wird weiter nur `AXFocusedWindow` (Positivliste E3). Die Beschränkung ist ein
+   Gewinn für Nutzer: Seam erreicht nur noch die erlaubten Apps.
 
 ## Ausstiegskriterien für Phase 1
 

@@ -98,8 +98,9 @@ Voraussetzungen: macOS 27, Mac mit Apple-Chip. Kostenlos, Open Source (MIT).
 1. [Neueste Version](https://github.com/miwixyz/Seam/releases/latest) laden (`Seam-x.y.z.zip`),
    per Doppelklick entpacken und `Seam.app` in den Ordner Programme ziehen.
 2. Seam starten. Das Symbol erscheint in der Menüleiste.
-3. Systemeinstellungen → Datenschutz & Sicherheit → **Gerätesteuerung und Datenzugriff** (früher
-   „Bedienungshilfen“) → Seam einschalten.
+3. Systemeinstellungen → Datenschutz & Sicherheit → **Umgehen von Schutzfunktionen für System und
+   Apps** (macOS 27.3; unter 27.0 bis 27.2 **Gerätesteuerung und Datenzugriff**) → Seam erlauben.
+   „Apps“ statt „Schutzfunktionen des Systems umgehen“ beschränkt Seam auf die gewählten Apps.
 4. Seam-Symbol → Zahnrad (Einstellungen) → „Bei Anmeldung starten“ anhaken.
 
 Läuft ein anderer Fenstermanager mit denselben Kürzeln, beende ihn oder schalte dort die Kürzel
@@ -116,7 +117,7 @@ signiert und notarisiert; Seam prüft die Signatur vor dem Entpacken.
 
 ## Datenschutz und Berechtigung
 
-Seam braucht die Freigabe **Gerätesteuerung und Datenzugriff**, keine Eingabeüberwachung. Die
+Seam braucht die Freigabe **Umgehen von Schutzfunktionen für System und Apps** (bis macOS 27.2 **Gerätesteuerung und Datenzugriff**), keine Eingabeüberwachung. Die
 Supertaste läuft im getrennten Helfer `SeamKeys` mit eigener Freigabe (E22). „Wach bei zugeklapptem
 Deckel“ nutzt den Root-Helfer `SeamWake`, der nur `/usr/bin/pmset -a disablesleep 1|0` ausführt und
 nur Seam antwortet; Freigabe einmal unter Anmeldeobjekte (E23).

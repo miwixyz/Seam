@@ -44,7 +44,9 @@ final class WindowActions {
     /// Tastenkürzel: wirkt auf das fokussierte Fenster. Den Befehl bestimmt die Ausrichtung des
     /// Bildschirms, auf dem das Fenster liegt (Kürzel gibt es je Ausrichtung).
     func perform(_ key: KeyCombo) {
-        guard let w = AXAccess.focusedWindow(), let f = frame(of: w), let screen = Screens.best(for: f) else {
+        let focus = AXAccess.focusedWindow()
+        guard let w = focus.window, let f = frame(of: w), let screen = Screens.best(for: f) else {
+            if let pid = focus.blocked { announceBlocked(pid); return }
             Self.log.notice("Kürzel \(key.label, privacy: .public): kein verwaltbares Fenster im Fokus")
             return
         }
@@ -199,6 +201,29 @@ final class WindowActions {
             let name = { (pid: pid_t) in NSRunningApplication(processIdentifier: pid)?.localizedName ?? "Das Fenster" }
             self.hud.show(notice.text(neighbor: name(nPid), other: name(oPid)), at: anchor, within: screen.visible)
         }
+    }
+
+    /// Fokusfenster einer App (Popover, Stream Deck). Ist die App in der eingeschränkten Freigabe
+    /// (macOS 27.3) nicht erlaubt, zeigt Seam das an, statt still nichts zu tun.
+    func focusedWindow(of pid: pid_t) -> AXWindow? {
+        let focus = AXAccess.focus(of: pid)
+        if let blocked = focus.blocked { announceBlocked(blocked) }
+        return focus.window
+    }
+
+    /// macOS 27.3: Die Freigabe erlaubt Seam nur bestimmte Apps, diese nicht. Nicht stumm bleiben,
+    /// sondern sagen, welche App fehlt und wo man sie erlaubt.
+    func announceBlocked(_ pid: pid_t) {
+        let name = NSRunningApplication(processIdentifier: pid)?.localizedName ?? "Diese App"
+        Self.log.notice("\(name, privacy: .public) ist in der Freigabe nicht erlaubt (apiDisabled)")
+        guard let screen = Screens.all().first else { return }
+        hud.show(Self.blockedText(app: name, permission: AXAccess.permissionName),
+                 at: CGPoint(x: screen.visible.midX, y: screen.visible.midY), within: screen.visible, for: .seconds(8))
+    }
+
+    nonisolated static func blockedText(app: String, permission: String) -> String {
+        "Seam darf „\(app)“ nicht steuern.\n→ ZU TUN: Systemeinstellungen → Datenschutz & Sicherheit → "
+            + "„\(permission)“ → bei Seam auch „\(app)“ erlauben."
     }
 
     /// Fenster ist eingerastet (Rahmen gesetzt): Ton der App-Familie, falls eingeschaltet.
